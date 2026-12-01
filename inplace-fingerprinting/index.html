@@ -24,8 +24,8 @@
 </head>
 <body>
   <div class="topbar">
-    <a href="../">&larr; ~/geekNero</a>
-    <button id="theme-toggle" aria-label="Toggle color theme">[light]</button>
+    <a href="../">~/geekNero</a>
+    <button id="theme-toggle" aria-label="Switch to light mode">Light mode</button>
   </div>
 
   <article>
@@ -42,7 +42,7 @@
     <h2>Benchmarks</h2>
     <figure class="figure">
       <div id="plot-1" class="chart"></div>
-      <figcaption>Figure 1: Sample plot — toggles cleanly between dark and light mode.</figcaption>
+      <figcaption>Sample plot — toggles cleanly between dark and light mode.</figcaption>
     </figure>
   </article>
 
@@ -52,7 +52,7 @@
       y: [120, 95, 78, 72],
       type: 'scatter',
       mode: 'lines+markers',
-      line: { color: '#7aa2f7' }
+      line: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }
     }], plotlyLayout({
       xaxis: { title: 'Block Parameter' },
       yaxis: { title: 'Query Latency (ns)' }

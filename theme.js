@@ -1,5 +1,6 @@
 (function () {
-  const saved = localStorage.getItem('theme');
+  let saved;
+  try { saved = localStorage.getItem('theme'); } catch {}
   if (saved === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
   }
@@ -12,7 +13,8 @@
     const s = getComputedStyle(document.documentElement);
     return {
       text: s.getPropertyValue('--text').trim(),
-      grid: s.getPropertyValue('--grid').trim()
+      grid: s.getPropertyValue('--grid').trim(),
+      accent: s.getPropertyValue('--accent').trim()
     };
   }
 
@@ -22,7 +24,7 @@
     return Object.assign({
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: "'Hermit', monospace", size: 12, color: text },
+      font: { family: "DM Sans, sans-serif", size: 14, color: text },
       margin: { t: 32, r: 20, b: 48, l: 58 },
       xaxis: Object.assign({ gridcolor: grid, zerolinecolor: grid }, extra.xaxis),
       yaxis: Object.assign({ gridcolor: grid, zerolinecolor: grid }, extra.yaxis)
@@ -34,9 +36,10 @@
 
   function syncPlotly() {
     if (!window.Plotly) return;
-    const { text, grid } = themeColors();
+    const { text, grid, accent } = themeColors();
     document.querySelectorAll('.chart').forEach((el) => {
       if (el.data) {
+        Plotly.restyle(el, { 'line.color': accent });
         Plotly.relayout(el, {
           'font.color': text,
           'xaxis.gridcolor': grid,
@@ -53,7 +56,9 @@
     if (!btn) return;
 
     const updateLabel = () => {
-      btn.textContent = currentTheme() === 'dark' ? '[light]' : '[dark]';
+      const target = currentTheme() === 'dark' ? 'light' : 'dark';
+      btn.textContent = target === 'light' ? 'Light mode' : 'Dark mode';
+      btn.setAttribute('aria-label', `Switch to ${target} mode`);
     };
     updateLabel();
 
@@ -64,7 +69,7 @@
       } else {
         document.documentElement.removeAttribute('data-theme');
       }
-      localStorage.setItem('theme', next);
+      try { localStorage.setItem('theme', next); } catch {}
       updateLabel();
       syncPlotly();
     });
