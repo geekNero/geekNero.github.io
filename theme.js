@@ -24,7 +24,7 @@
     return Object.assign({
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: "DM Sans, sans-serif", size: 14, color: text },
+      font: { family: "JetBrains Mono, monospace", size: 14, color: text },
       margin: { t: 32, r: 20, b: 48, l: 58 },
       xaxis: Object.assign({ gridcolor: grid, zerolinecolor: grid }, extra.xaxis),
       yaxis: Object.assign({ gridcolor: grid, zerolinecolor: grid }, extra.yaxis)

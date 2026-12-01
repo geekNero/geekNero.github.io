@@ -18,9 +18,6 @@
         {left: '$', right: '$', display: false}
       ]
     });"></script>
-
-  <!-- Plotly.js -->
-  <script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
 </head>
 <body>
   <div class="topbar">
@@ -36,27 +33,164 @@
       </div>
     </header>
 
-    <p>Drop your hand-written draft here. Inline math like $q \ge \frac{1}{2}\sigma^\tau$ and block equations render cleanly in both themes:</p>
-    <p>$$B[i] = D[i] \cdot q + (B[i] \bmod q)$$</p>
+    <h2>Introduction</h2>
 
-    <h2>Benchmarks</h2>
+    <p>The <strong>Longest Common Extension (LCE)</strong> problem asks how many consecutive characters match between two suffixes of a text.
+    More formally, for a string (T) of length (n),</p>
+
+    <div class="math-block">$$
+    \operatorname{LCE}(i,j)
+    =\max{\ell\geq 0:T[i..i+\ell)=T[j..j+\ell)}.
+    $$</div>
+
+    <p>One classical solution uses suffix arrays. If you look up where your two query indices sit in the suffix array of $S$ (given the inverse suffix array), the minimum LCP value in the range between this is the LCE of your query. With an RMQ structure on the LCP array, you can do this in $O(1)$ time.
+    The drawback is <strong>memory</strong>. Although these structures have linear space complexity, their practical memory requirements can be several times the size of the original text.</p>
+
+    <p>The paper <a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39"><em>Practical Performance of Space Efficient Data Structures for Longest Common Extensions</em></a> investigates two approaches to reducing this overhead: <strong>in-place fingerprinting</strong> and <strong>string synchronizing sets</strong>.
+    The two algorithms achieve space efficiency through fundamentally different mechanisms and the authors focus on how to engineer them for real-world performance.
+    It inspired me to try and implement them on my own.</p>
+
+    <h2>In-place fingerprinting</h2>
+
+    <h3>Reconstructing original string from a fingerprint</h3>
+
+    <p>As a quick refresher, Karp-Rabin hashes let us check substring equality, but they can&#x27;t reconstruct the original string. Keeping the hash from growing requires taking a modulo, which drops the quotient and makes comparisons probabilistic.</p>
+
+    <p>A packed string in the Word RAM model is like a Karp-Rabin hash without the modulo operations, where the resulting giant integer is split into 64-bit words.</p>
+
     <figure class="figure">
-      <div id="plot-1" class="chart"></div>
-      <figcaption>Sample plot — toggles cleanly between dark and light mode.</figcaption>
+      <a href="./fingerprint-blocks.svg" aria-label="View the fingerprint blocks diagram at full size">
+        <img src="./fingerprint-blocks.svg" width="1100" height="496"
+          alt="Text split into eight-byte blocks, each packed into a 64-bit word, with cumulative Karp–Rabin prefix hashes beneath the words." />
+      </a>
     </figure>
+
+    <p>For $\sigma = 256$, a 64 bit block covers 8 characters in Word RAM compression (let&#x27;s call it B[i]). Karp-Rabin hash of those same 8 characters would be the B[i] modulo q.
+    If q &gt; $2^{63}$, then $B[i] \in \{hash, hash+q\}$. </p>
+
+    <p>Meaning that the quotient $\in$ {0, 1} for a value of q &gt; $2^{63}$.  Inplace fingerprinting uses this concept by ensuring that the hashes always use only 63 bits so the quotient can be stored in 64th bit.
+    This allows us to mantain only the fingerprint and use the MSB to reconstruct the entire string.</p>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>If possible, insert an animation demoing this. No need to include the first two diagrams if this is done.</p>
+    </aside>
+
+    <hr />
+
+    <h3>Construction</h3>
+
+    <p>In my implementation, I make one pass over the string to convert it into it&#x27;s Word RAM compressed form. And a second pass to convert it inplace with its fingerprint and set MSB to quotient value. To ensure that the hash value stays within 63 bits and not take up the MSB, an offset is added to all hash values and removed when we need to use the hash. By sorting the distance of each hash from $2^{63}$, an offset can be found determinstically in $O(m\log(m))$ where m is the number of blocks.</p>
+
+    <h3>LCE Query</h3>
+
+    <p>The function lce, takes in the query parameters and does a binary search using increasing powers of two to answer the lce query. It relies
+    on a query_hash function that returns the hash value of any range.</p>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>Insert diagram of query hash function calls with increasing powers of 2.</p>
+    </aside>
+
+    <p>The query_hash function calculates the query using the following formula:
+    $\operatorname{H}(a,a+d)= \operatorname{P}(a+d)-\operatorname{P}(a)b^d \pmod q$, where P(x) is the prefix hash from 0 to $x$.</p>
+
+    <p>Prefix hash is straightforward when $x$ is on the boundary of a block but when it&#x27;s not, the block containing $x$ has to be reconstructed and the hash value
+    of that block upto $x$ is used to extend the hash value of the previous block.</p>
+
+    <hr />
+
+    <p>Now that we have a working implementation, let&#x27;s take a look at how it compares with the implementations provided in <mark class="draft-inline" title="Reference placeholder">&lt;paper&gt;</mark>:</p>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>Find a better sentence than above</p>
+    </aside>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>Insert image or grap showing comparison.</p>
+    </aside>
+
+    <figure class="draft-image" aria-label="Image placeholder">
+      <span class="draft-label">Image placeholder</span>
+      <figcaption>Pasted image 20261201163613.png</figcaption>
+    </figure>
+
+    <p>Ultra naive scan: Does a byte by byte comparison for each of the LCE queries.
+    Naive Scan: Does sequential 16 byte comparison for each LCE query.
+    Reference Prezza: Reference implementaiton of inplace fingerprinting provided in the papers.</p>
+
+    <p>The naive algorithms do not perform any operations during construction so it&#x27;s natural for them to have near - 0 construction time. But my implementation still takes 6.5x times more time than the reference prezza implementation for two main reasons:</p>
+
+    <ul>
+      <li>For $\sigma = 256$ and a 64 bit word, each character takes 1 byte space, same as a <code>char</code> in C++. So the reference algorithm reads the input string directly into a <code>vector&lt;uint64_t&gt;</code> and skips the Word RAM bit-packing entirely, whereas my implementation spends one pass over the entire string for the same input.</li>
+      <li>To ensure the hashes do not occupy the MSB, I use a deterministic, sorting-based procedure to identify a suitable offset which takes $O(m\log m)$ additional time. But in most cases I&#x27;ve observed an offset of 0. The reference prezza algorithm relies on this too, and rejects a string during construction if it&#x27;s hash occupies the 64th bit. In my testing, it did not reject a single string.</li>
+    </ul>
+
+    <p>Because both of these differences were intended, I did not look into optimising construction time. Word RAM bit-packing also allows me to later extend my implementation to utf-8 characters.</p>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>Insert plot for query time.</p>
+    </aside>
+
+    <h2>Optimisation 1</h2>
+
+    <p>The byte scan algorithm starts of really well for smaller lce values, but its performance tanks as the LCE values grow higher. Meanwhile, both the fingerprinting implementations do well with higher LCE values which is within expectations.
+    But my implementation performs 8.7x times worse than the reference implementation especially for LCE values $\lt128$ and 2.37x times worse for LCE values $\gt 1024$.</p>
+
+    <p>Looking at the numbers, it felt like my implementation was performing heavy operations, which did not scale proportionally with LCE length. So I took another look at my
+    LCE query implementation.</p>
+
+    <pre><code class="language-cpp">if (query_hash( x, x + comparison_length) != query_hash(y, y + comparison_length)) </code></pre>
+
+    <p>For every LCE value I wanted to test, two calls to query_hash were made, which internally made 4 calls to query_prefix_hash calculate this hash.
+    But while we scan for our LCE, only the comparison length changes. So every query_hash call is recomputing the prefix-hash of x and y which is wasteful.
+    Most prefix-hash calls reconstruct a block and perform atleast two modular multiplications. The if condition from above makes 10 modulo multiplications. </p>
+
+    <p>Also consider the following expression from earlier:</p>
+
+    <div class="math-block">$$
+      P(a+d)-P(a)b^d \equiv P(c+d)-P(c)b^d \pmod p
+    $$</div>
+
+    <p>Rearrange:</p>
+
+    <div class="math-block">$$
+     \boxed{ P(a+d)-P(c+d) \equiv (P(a)-P(c))b^d \pmod p }
+    $$</div>
+
+    <p>Using the above equation, we can pre-compute the value of $(P(a)-P(c)) \pmod p$  and avoid atleast 4 modular multiplications for each query. </p>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>Skipping mention of how we save up on calculating b^d since it&#x27;ll cross the current context</p>
+    </aside>
+
+    <p>Let&#x27;s re-run the benchmark:</p>
+
+    <h2>Results 2:</h2>
+
+    <p>Time comparison:</p>
+
+    <figure class="draft-image" aria-label="Image placeholder">
+      <span class="draft-label">Image placeholder</span>
+      <figcaption>Pasted image 20261201205727.png</figcaption>
+    </figure>
+
+    <figure class="draft-image" aria-label="Image placeholder">
+      <span class="draft-label">Image placeholder</span>
+      <figcaption>Screenshot 2026-12-01 at 8.58.17 PM.png</figcaption>
+    </figure>
+
+    <p>Both the modular multiplication calls and time taken per query have gone down by 45% on average!</p>
+
+    <aside class="draft-note" aria-label="Draft note">
+      <span class="draft-label">Draft note</span>
+      <p>Insert comparison with rest of the algorithms</p>
+    </aside>
   </article>
 
-  <script>
-    Plotly.newPlot('plot-1', [{
-      x: [8, 16, 32, 64],
-      y: [120, 95, 78, 72],
-      type: 'scatter',
-      mode: 'lines+markers',
-      line: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }
-    }], plotlyLayout({
-      xaxis: { title: 'Block Parameter' },
-      yaxis: { title: 'Query Latency (ns)' }
-    }), { responsive: true });
-  </script>
 </body>
 </html>
