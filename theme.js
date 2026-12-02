@@ -14,17 +14,20 @@
     return {
       text: s.getPropertyValue('--text').trim(),
       grid: s.getPropertyValue('--grid').trim(),
-      accent: s.getPropertyValue('--accent').trim()
+      accent: s.getPropertyValue('--accent').trim(),
+      surface: s.getPropertyValue('--surface').trim()
     };
   }
 
   // Use this when creating Plotly charts so they match dark/light mode automatically
   window.plotlyLayout = function (extra = {}) {
-    const { text, grid } = themeColors();
+    const { text, grid, accent, surface } = themeColors();
     return Object.assign({
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor: 'rgba(0,0,0,0)',
       font: { family: "JetBrains Mono, monospace", size: 14, color: text },
+      hoverlabel: { bgcolor: surface, bordercolor: grid, font: { color: text } },
+      modebar: { bgcolor: 'rgba(0,0,0,0)', color: text, activecolor: accent },
       margin: { t: 32, r: 20, b: 48, l: 58 },
       xaxis: Object.assign({ gridcolor: grid, zerolinecolor: grid }, extra.xaxis),
       yaxis: Object.assign({ gridcolor: grid, zerolinecolor: grid }, extra.yaxis)
@@ -36,12 +39,19 @@
 
   function syncPlotly() {
     if (!window.Plotly) return;
-    const { text, grid, accent } = themeColors();
+    const { text, grid, accent, surface } = themeColors();
     document.querySelectorAll('.chart').forEach((el) => {
       if (el.data) {
-        Plotly.restyle(el, { 'line.color': accent });
+        const lineTraces = el.data.flatMap((trace, index) =>
+          trace.type === 'scatter' && trace.mode?.includes('lines') ? [index] : []);
+        if (lineTraces.length) Plotly.restyle(el, { 'line.color': accent }, lineTraces);
         Plotly.relayout(el, {
           'font.color': text,
+          'hoverlabel.bgcolor': surface,
+          'hoverlabel.bordercolor': grid,
+          'hoverlabel.font.color': text,
+          'modebar.color': text,
+          'modebar.activecolor': accent,
           'xaxis.gridcolor': grid,
           'xaxis.zerolinecolor': grid,
           'yaxis.gridcolor': grid,

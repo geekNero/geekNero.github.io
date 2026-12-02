@@ -9,6 +9,9 @@
   <script src="../theme.js"></script>
   <script defer src="./fingerprint-demo.js"></script>
 
+  <script defer src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+  <script defer src="./query-time-chart.js"></script>
+
   <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -126,6 +129,8 @@
 
     <h2>Benchmark &amp; Optimisations</h2>
 
+    <h3>Construction Time</h3>
+
     <figure class="figure">
       <a href="./avg_construction_time.svg" aria-label="View the average construction time chart at full size">
         <img src="./avg_construction_time.svg" width="1100" height="392" loading="lazy" decoding="async"
@@ -134,33 +139,48 @@
       <figcaption>Average construction time over 20 runs on a 40,000-byte input. Lower is better.</figcaption>
     </figure>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>Insert image or grap showing comparison.</p>
-    </aside>
+    <p>Let me introduce the algorithms mentioned here:</p>
 
-    <figure class="draft-image" aria-label="Image placeholder">
-      <span class="draft-label">Image placeholder</span>
-      <figcaption>Pasted image 20261201163613.png</figcaption>
-    </figure>
+    <p><strong>Ultra naive scan</strong>: Compares characters byte-by-byte to answer LCE queries.</p>
 
-    <p>Ultra naive scan: Does a byte by byte comparison for each of the LCE queries.
-    Naive Scan: Does sequential 16 byte comparison for each LCE query.
-    Reference Prezza: Reference implementaiton of inplace fingerprinting provided in the papers.</p>
+    <p><strong>Naive Scan</strong>: Compares characters sequentially in 16-byte chunks.</p>
 
-    <p>The naive algorithms do not perform any operations during construction so it&#x27;s natural for them to have near - 0 construction time. But my implementation still takes 6.5x times more time than the reference prezza implementation for two main reasons:</p>
+    <p><strong>Reference Prezza</strong>: The paper&#x27;s reference implementation of in-place fingerprinting.</p>
+
+    <p>The naive algorithms require no preprocessing, so it&#x27;s natural for them to have near-zero construction time. But my implementation still takes <strong>6.5x</strong> more construction time than the <strong>Reference Prezza</strong> implementation for two main reasons:</p>
 
     <ul>
-      <li>For $\sigma = 256$ and a 64 bit word, each character takes 1 byte space, same as a <code>char</code> in C++. So the reference algorithm reads the input string directly into a <code>vector&lt;uint64_t&gt;</code> and skips the Word RAM bit-packing entirely, whereas my implementation spends one pass over the entire string for the same input.</li>
-      <li>To ensure the hashes do not occupy the MSB, I use a deterministic, sorting-based procedure to identify a suitable offset which takes $O(m\log m)$ additional time. But in most cases I&#x27;ve observed an offset of 0. The reference prezza algorithm relies on this too, and rejects a string during construction if it&#x27;s hash occupies the 64th bit. In my testing, it did not reject a single string.</li>
+      <li><strong>Explicit Word RAM bit-packing:</strong> For $\sigma = 256$ and a 64-bit word, each character already matches a C++ <code>char</code>. Reference Prezza exploits this by reading the input string directly into a <code>vector&lt;uint64_t&gt;</code> with zero repacking, whereas my implementation makes an additional pass to remap and bit-pack the input into 64-bit words.</li>
+      <li><strong>Deterministic offset search:</strong> To ensure the hashes do not occupy the MSB, I use a deterministic, sorting-based procedure to identify a suitable offset, taking $O(m\log m)$ additional time. In practice, because only 29 out of $2^{63}+29$ hash values occupy the MSB, the required offset is almost always <code>0</code>. Reference Prezza relies on this and aborts construction if any prefix fingerprint sets bit 63, which never happened in my testing.</li>
     </ul>
 
-    <p>Because both of these differences were intended, I did not look into optimising construction time. Word RAM bit-packing also allows me to later extend my implementation to utf-8 characters.</p>
+    <p>Because both of these differences were intended, I did not look into optimising construction time. The Word RAM bit-packing pass also allows me to later extend my implementation to operate on Unicode code points, which right now can return an LCE that ends partway through a UTF-8 character.</p>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>Insert plot for query time.</p>
-    </aside>
+    <h3>Query Time</h3>
+
+    <figure class="figure query-benchmark">
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
+        <div id="query-time-chart" class="chart query-time-chart" role="group" aria-label="Grouped bar chart of query time by LCE length and algorithm" aria-describedby="query-time-caption">
+          <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
+        </div>
+      </div>
+      <figcaption id="query-time-caption">Query time by LCE length, in nanoseconds. Lower is better. Hover over a bar for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <details class="chart-data">
+        <summary>View data (ns)</summary>
+        <table>
+          <caption>Query time by algorithm and LCE length, in nanoseconds</caption>
+          <thead>
+            <tr><th scope="col">Algorithm</th><th scope="col">&lt; 128</th><th scope="col">128–1024</th><th scope="col">&gt; 1024</th></tr>
+          </thead>
+          <tbody>
+            <tr data-algorithm="naive"><th scope="row">Naive Scan</th><td>15.12</td><td>40.86</td><td>159.15</td></tr>
+            <tr data-algorithm="ultra_naive"><th scope="row">Ultra naive scan</th><td>23.68</td><td>158.98</td><td>1449.84</td></tr>
+            <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>85.19</td><td>342.99</td><td>567.90</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v1"><th scope="row">In-place fingerprinting v1</th><td>737.25</td><td>1121.78</td><td>1343.85</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </figure>
 
     <h2>Optimisation 1</h2>
 

@@ -160,6 +160,15 @@ article img { display: block; max-width: 100%; height: auto; }
 .diagram-controls button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .diagram-controls button:disabled { color: var(--muted); cursor: default; opacity: 0.6; }
 .chart { width: 100%; height: 360px; }
+.chart-scroll { overflow-x: auto; }
+.query-benchmark .query-time-chart { min-width: 540px; height: 520px; }
+.chart-status { padding: 1rem; color: var(--muted); }
+.chart-data { margin-top: 1rem; font-size: 0.875rem; }
+.chart-data summary { width: fit-content; cursor: pointer; color: var(--accent); }
+.chart-data summary:focus-visible, .chart-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.chart-data table { margin: 1rem 0 0; font-variant-numeric: tabular-nums; }
+.chart-data caption { text-align: left; color: var(--muted); padding-bottom: 0.75rem; }
+.chart-data td { text-align: right; white-space: nowrap; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.5rem 0; }
 
 /* Visible editorial markers from the unfinished article draft. */
