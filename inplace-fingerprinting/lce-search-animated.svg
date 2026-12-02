@@ -1,0 +1,638 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="350" viewBox="0 0 800 350" role="img" aria-labelledby="title desc">
+<title id="title">LCE query: exponential search, then binary search</title>
+<desc id="desc">A looping animation with one probe per frame. The suffixes fingerprin and fingertips share the prefix finger. Exponential search tests lengths 1, 2, 4, and 8, giving 4 ≤ LCE &lt; 8. The animation fades into binary search, which tests 6 and 7, giving 6 ≤ LCE &lt; 7. The animation fades into the result, LCE(i,j) = 6. Substring equality is decided by Karp–Rabin fingerprints; this example assumes no hash collision. Bounds stop when adjacent, not equal. Reduced-motion mode displays the final result.</desc>
+<style>
+
+:root{--bg:#ffffff;--text:#233542;--muted:#697b87;--cell:#f5f7f9;--line:#d6dfe6;--blue:#2a5580;--blue-bg:#eef4fc;--green:#17664b;--green-bg:#eaf5ef;--red:#a33a30;--red-bg:#fdf0ef}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1f1e;--text:#e7e6e0;--muted:#aeb8bc;--cell:#262a28;--line:#48514b;--blue:#a9cbe8;--blue-bg:#222e3a;--green:#b5dfbf;--green-bg:#24372c;--red:#f0b2ac;--red-bg:#3a2626}}
+text{font-family:Helvetica,Arial,sans-serif;fill:var(--text)}
+.mono{font-family:Menlo,Consolas,monospace}.phase{font-size:11px;letter-spacing:1.4px;fill:var(--muted);font-weight:600}.heading{font-size:23px;font-weight:600}.small{font-size:12px;fill:var(--muted)}.char{font-size:22px}.label{font-size:14px}.status{font-size:17px;font-weight:600}.bound{font-size:16px}.green{fill:var(--green)}.red{fill:var(--red)}.blue{fill:var(--blue)}
+/* Six two-second probes, then a four-second result; 240ms crossfades. */
+.scene, .reveal, .waiting {
+  opacity: 0;
+  animation-duration: 16s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.scene-first { opacity: 1; }
+
+@keyframes show_exp1 { 0% { opacity: 1; } 12.5% { opacity: 1; } 14% { opacity: 0; } 98.5% { opacity: 0; } 100% { opacity: 1; } }
+#exp1 { animation-name: show_exp1; }
+@keyframes reveal_exp1 { 0% { opacity: 0; } 4.625% { opacity: 0; } 6.125% { opacity: 1; } 14% { opacity: 1; } 14.0625% { opacity: 0; } 100% { opacity: 0; } }
+#exp1 .reveal { animation-name: reveal_exp1; }
+@keyframes wait_exp1 { 0% { opacity: 1; } 3.125% { opacity: 1; } 4.625% { opacity: 0; } 98.4375% { opacity: 0; } 98.5% { opacity: 1; } 100% { opacity: 1; } }
+#exp1 .waiting { animation-name: wait_exp1; }
+@keyframes show_exp2 { 0% { opacity: 0; } 12.5% { opacity: 0; } 14% { opacity: 1; } 25% { opacity: 1; } 26.5% { opacity: 0; } 100% { opacity: 0; } }
+#exp2 { animation-name: show_exp2; }
+@keyframes reveal_exp2 { 0% { opacity: 0; } 17.125% { opacity: 0; } 18.625% { opacity: 1; } 26.5% { opacity: 1; } 26.5625% { opacity: 0; } 100% { opacity: 0; } }
+#exp2 .reveal { animation-name: reveal_exp2; }
+@keyframes wait_exp2 { 0% { opacity: 0; } 12.4375% { opacity: 0; } 12.5% { opacity: 1; } 15.625% { opacity: 1; } 17.125% { opacity: 0; } 100% { opacity: 0; } }
+#exp2 .waiting { animation-name: wait_exp2; }
+@keyframes show_exp4 { 0% { opacity: 0; } 25% { opacity: 0; } 26.5% { opacity: 1; } 37.5% { opacity: 1; } 39% { opacity: 0; } 100% { opacity: 0; } }
+#exp4 { animation-name: show_exp4; }
+@keyframes reveal_exp4 { 0% { opacity: 0; } 29.625% { opacity: 0; } 31.125% { opacity: 1; } 39% { opacity: 1; } 39.0625% { opacity: 0; } 100% { opacity: 0; } }
+#exp4 .reveal { animation-name: reveal_exp4; }
+@keyframes wait_exp4 { 0% { opacity: 0; } 24.9375% { opacity: 0; } 25% { opacity: 1; } 28.125% { opacity: 1; } 29.625% { opacity: 0; } 100% { opacity: 0; } }
+#exp4 .waiting { animation-name: wait_exp4; }
+@keyframes show_exp8 { 0% { opacity: 0; } 37.5% { opacity: 0; } 39% { opacity: 1; } 50% { opacity: 1; } 51.5% { opacity: 0; } 100% { opacity: 0; } }
+#exp8 { animation-name: show_exp8; }
+@keyframes reveal_exp8 { 0% { opacity: 0; } 42.125% { opacity: 0; } 43.625% { opacity: 1; } 51.5% { opacity: 1; } 51.5625% { opacity: 0; } 100% { opacity: 0; } }
+#exp8 .reveal { animation-name: reveal_exp8; }
+@keyframes wait_exp8 { 0% { opacity: 0; } 37.4375% { opacity: 0; } 37.5% { opacity: 1; } 40.625% { opacity: 1; } 42.125% { opacity: 0; } 100% { opacity: 0; } }
+#exp8 .waiting { animation-name: wait_exp8; }
+@keyframes show_bin6 { 0% { opacity: 0; } 50% { opacity: 0; } 51.5% { opacity: 1; } 62.5% { opacity: 1; } 64% { opacity: 0; } 100% { opacity: 0; } }
+#bin6 { animation-name: show_bin6; }
+@keyframes reveal_bin6 { 0% { opacity: 0; } 54.625% { opacity: 0; } 56.125% { opacity: 1; } 64% { opacity: 1; } 64.0625% { opacity: 0; } 100% { opacity: 0; } }
+#bin6 .reveal { animation-name: reveal_bin6; }
+@keyframes wait_bin6 { 0% { opacity: 0; } 49.9375% { opacity: 0; } 50% { opacity: 1; } 53.125% { opacity: 1; } 54.625% { opacity: 0; } 100% { opacity: 0; } }
+#bin6 .waiting { animation-name: wait_bin6; }
+@keyframes show_bin7 { 0% { opacity: 0; } 62.5% { opacity: 0; } 64% { opacity: 1; } 75% { opacity: 1; } 76.5% { opacity: 0; } 100% { opacity: 0; } }
+#bin7 { animation-name: show_bin7; }
+@keyframes reveal_bin7 { 0% { opacity: 0; } 67.125% { opacity: 0; } 68.625% { opacity: 1; } 76.5% { opacity: 1; } 76.5625% { opacity: 0; } 100% { opacity: 0; } }
+#bin7 .reveal { animation-name: reveal_bin7; }
+@keyframes wait_bin7 { 0% { opacity: 0; } 62.4375% { opacity: 0; } 62.5% { opacity: 1; } 65.625% { opacity: 1; } 67.125% { opacity: 0; } 100% { opacity: 0; } }
+#bin7 .waiting { animation-name: wait_bin7; }
+@keyframes show_result { 0% { opacity: 0; } 75% { opacity: 0; } 76.5% { opacity: 1; } 98.5% { opacity: 1; } 100% { opacity: 0; } }
+#result { animation-name: show_result; }
+@media (prefers-reduced-motion: reduce) {
+  .scene, .reveal, .waiting { animation: none !important; opacity: 0 !important; }
+  #result { opacity: 1 !important; }
+}
+
+</style>
+<rect width="800" height="350" rx="12" fill="var(--bg)"/>
+<g id="exp1" class="scene scene-first">
+<text x="28" y="29" class="phase" >01 / EXPONENTIAL SEARCH</text>
+<text x="28" y="63" class="heading" >Double the probe length</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="42" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="106" width="42" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="105" width="44" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="42" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="160" width="42" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="159" width="44" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<text x="675" y="127" class="phase" text-anchor="middle">PROBE LENGTH</text>
+<text x="675" y="177" class="mono" text-anchor="middle" font-size="39">1</text>
+<text x="675" y="200" class="small" text-anchor="middle">characters</text>
+<g class="waiting"><text x="150" y="242" class="label blue" >Compare the two length-1 fingerprints</text></g>
+<g class="reveal">
+<text x="150" y="242" class="status green" >Fingerprints match</text>
+<text x="590" y="242" class="small" text-anchor="end">extend the lower bound</text>
+<text x="28" y="292" class="phase" >BOUNDS</text>
+<text x="675" y="302" class="mono bound" text-anchor="middle">1 ≤ LCE</text>
+<path d="M150 292 H590" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M194 292 H590" stroke="var(--blue)" stroke-width="4" stroke-dasharray="4 5"/>
+<text x="150" y="317" class="mono small" text-anchor="middle">0</text>
+<text x="194" y="317" class="mono small" text-anchor="middle">1</text>
+<text x="238" y="317" class="mono small" text-anchor="middle">2</text>
+<text x="282" y="317" class="mono small" text-anchor="middle">3</text>
+<text x="326" y="317" class="mono small" text-anchor="middle">4</text>
+<text x="370" y="317" class="mono small" text-anchor="middle">5</text>
+<text x="414" y="317" class="mono small" text-anchor="middle">6</text>
+<text x="458" y="317" class="mono small" text-anchor="middle">7</text>
+<text x="502" y="317" class="mono small" text-anchor="middle">8</text>
+<text x="546" y="317" class="mono small" text-anchor="middle">9</text>
+<text x="590" y="317" class="mono small" text-anchor="middle">10</text>
+<circle cx="194" cy="292" r="5" fill="var(--green)"/>
+</g>
+</g>
+<g id="exp2" class="scene">
+<text x="28" y="29" class="phase" >01 / EXPONENTIAL SEARCH</text>
+<text x="28" y="63" class="heading" >Double the probe length</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="86" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="106" width="86" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="105" width="88" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="86" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="160" width="86" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="159" width="88" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<text x="675" y="127" class="phase" text-anchor="middle">PROBE LENGTH</text>
+<text x="675" y="177" class="mono" text-anchor="middle" font-size="39">2</text>
+<text x="675" y="200" class="small" text-anchor="middle">characters</text>
+<g class="waiting"><text x="150" y="242" class="label blue" >Compare the two length-2 fingerprints</text></g>
+<g class="reveal">
+<text x="150" y="242" class="status green" >Fingerprints match</text>
+<text x="590" y="242" class="small" text-anchor="end">extend the lower bound</text>
+<text x="28" y="292" class="phase" >BOUNDS</text>
+<text x="675" y="302" class="mono bound" text-anchor="middle">2 ≤ LCE</text>
+<path d="M150 292 H590" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M238 292 H590" stroke="var(--blue)" stroke-width="4" stroke-dasharray="4 5"/>
+<text x="150" y="317" class="mono small" text-anchor="middle">0</text>
+<text x="194" y="317" class="mono small" text-anchor="middle">1</text>
+<text x="238" y="317" class="mono small" text-anchor="middle">2</text>
+<text x="282" y="317" class="mono small" text-anchor="middle">3</text>
+<text x="326" y="317" class="mono small" text-anchor="middle">4</text>
+<text x="370" y="317" class="mono small" text-anchor="middle">5</text>
+<text x="414" y="317" class="mono small" text-anchor="middle">6</text>
+<text x="458" y="317" class="mono small" text-anchor="middle">7</text>
+<text x="502" y="317" class="mono small" text-anchor="middle">8</text>
+<text x="546" y="317" class="mono small" text-anchor="middle">9</text>
+<text x="590" y="317" class="mono small" text-anchor="middle">10</text>
+<circle cx="238" cy="292" r="5" fill="var(--green)"/>
+</g>
+</g>
+<g id="exp4" class="scene">
+<text x="28" y="29" class="phase" >01 / EXPONENTIAL SEARCH</text>
+<text x="28" y="63" class="heading" >Double the probe length</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="174" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="106" width="174" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="105" width="176" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="174" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="160" width="174" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="159" width="176" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<text x="675" y="127" class="phase" text-anchor="middle">PROBE LENGTH</text>
+<text x="675" y="177" class="mono" text-anchor="middle" font-size="39">4</text>
+<text x="675" y="200" class="small" text-anchor="middle">characters</text>
+<g class="waiting"><text x="150" y="242" class="label blue" >Compare the two length-4 fingerprints</text></g>
+<g class="reveal">
+<text x="150" y="242" class="status green" >Fingerprints match</text>
+<text x="590" y="242" class="small" text-anchor="end">extend the lower bound</text>
+<text x="28" y="292" class="phase" >BOUNDS</text>
+<text x="675" y="302" class="mono bound" text-anchor="middle">4 ≤ LCE</text>
+<path d="M150 292 H590" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M326 292 H590" stroke="var(--blue)" stroke-width="4" stroke-dasharray="4 5"/>
+<text x="150" y="317" class="mono small" text-anchor="middle">0</text>
+<text x="194" y="317" class="mono small" text-anchor="middle">1</text>
+<text x="238" y="317" class="mono small" text-anchor="middle">2</text>
+<text x="282" y="317" class="mono small" text-anchor="middle">3</text>
+<text x="326" y="317" class="mono small" text-anchor="middle">4</text>
+<text x="370" y="317" class="mono small" text-anchor="middle">5</text>
+<text x="414" y="317" class="mono small" text-anchor="middle">6</text>
+<text x="458" y="317" class="mono small" text-anchor="middle">7</text>
+<text x="502" y="317" class="mono small" text-anchor="middle">8</text>
+<text x="546" y="317" class="mono small" text-anchor="middle">9</text>
+<text x="590" y="317" class="mono small" text-anchor="middle">10</text>
+<circle cx="326" cy="292" r="5" fill="var(--green)"/>
+</g>
+</g>
+<g id="exp8" class="scene">
+<text x="28" y="29" class="phase" >01 / EXPONENTIAL SEARCH</text>
+<text x="28" y="63" class="heading" >Double the probe length</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="350" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="106" width="350" height="40" rx="5" fill="var(--red-bg)"/><rect x="150" y="105" width="352" height="42" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5"/></g>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="350" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="160" width="350" height="40" rx="5" fill="var(--red-bg)"/><rect x="150" y="159" width="352" height="42" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5"/></g>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<text x="675" y="127" class="phase" text-anchor="middle">PROBE LENGTH</text>
+<text x="675" y="177" class="mono" text-anchor="middle" font-size="39">8</text>
+<text x="675" y="200" class="small" text-anchor="middle">characters</text>
+<g class="waiting"><text x="150" y="242" class="label blue" >Compare the two length-8 fingerprints</text></g>
+<g class="reveal">
+<text x="150" y="242" class="status red" >Fingerprints differ</text>
+<text x="590" y="242" class="small" text-anchor="end">reduce the upper bound</text>
+<text x="28" y="292" class="phase" >BOUNDS</text>
+<text x="675" y="302" class="mono bound" text-anchor="middle">4 ≤ LCE &lt; 8</text>
+<path d="M150 292 H590" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M326 292 H502" stroke="var(--blue)" stroke-width="4"/>
+<text x="150" y="317" class="mono small" text-anchor="middle">0</text>
+<text x="194" y="317" class="mono small" text-anchor="middle">1</text>
+<text x="238" y="317" class="mono small" text-anchor="middle">2</text>
+<text x="282" y="317" class="mono small" text-anchor="middle">3</text>
+<text x="326" y="317" class="mono small" text-anchor="middle">4</text>
+<text x="370" y="317" class="mono small" text-anchor="middle">5</text>
+<text x="414" y="317" class="mono small" text-anchor="middle">6</text>
+<text x="458" y="317" class="mono small" text-anchor="middle">7</text>
+<text x="502" y="317" class="mono small" text-anchor="middle">8</text>
+<text x="546" y="317" class="mono small" text-anchor="middle">9</text>
+<text x="590" y="317" class="mono small" text-anchor="middle">10</text>
+<circle cx="326" cy="292" r="5" fill="var(--green)"/>
+<circle cx="502" cy="292" r="5" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+</g>
+</g>
+<g id="bin6" class="scene">
+<text x="28" y="29" class="phase" >02 / BINARY SEARCH</text>
+<text x="28" y="63" class="heading" >Probe the midpoint of the interval</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="262" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="106" width="262" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="105" width="264" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="262" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="160" width="262" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="159" width="264" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<text x="675" y="127" class="phase" text-anchor="middle">PROBE LENGTH</text>
+<text x="675" y="177" class="mono" text-anchor="middle" font-size="39">6</text>
+<text x="675" y="200" class="small" text-anchor="middle">characters</text>
+<g class="waiting"><text x="150" y="242" class="label blue" >Compare the two length-6 fingerprints</text></g>
+<g class="reveal">
+<text x="150" y="242" class="status green" >Fingerprints match</text>
+<text x="590" y="242" class="small" text-anchor="end">extend the lower bound</text>
+<text x="28" y="292" class="phase" >BOUNDS</text>
+<text x="675" y="302" class="mono bound" text-anchor="middle">6 ≤ LCE &lt; 8</text>
+<path d="M150 292 H590" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M414 292 H502" stroke="var(--blue)" stroke-width="4"/>
+<text x="150" y="317" class="mono small" text-anchor="middle">0</text>
+<text x="194" y="317" class="mono small" text-anchor="middle">1</text>
+<text x="238" y="317" class="mono small" text-anchor="middle">2</text>
+<text x="282" y="317" class="mono small" text-anchor="middle">3</text>
+<text x="326" y="317" class="mono small" text-anchor="middle">4</text>
+<text x="370" y="317" class="mono small" text-anchor="middle">5</text>
+<text x="414" y="317" class="mono small" text-anchor="middle">6</text>
+<text x="458" y="317" class="mono small" text-anchor="middle">7</text>
+<text x="502" y="317" class="mono small" text-anchor="middle">8</text>
+<text x="546" y="317" class="mono small" text-anchor="middle">9</text>
+<text x="590" y="317" class="mono small" text-anchor="middle">10</text>
+<circle cx="414" cy="292" r="5" fill="var(--green)"/>
+<circle cx="502" cy="292" r="5" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+</g>
+</g>
+<g id="bin7" class="scene">
+<text x="28" y="29" class="phase" >02 / BINARY SEARCH</text>
+<text x="28" y="63" class="heading" >Probe the midpoint of the interval</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="306" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="106" width="306" height="40" rx="5" fill="var(--red-bg)"/><rect x="150" y="105" width="308" height="42" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5"/></g>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="306" height="40" rx="5" fill="var(--blue-bg)"/>
+<g class="reveal"><rect x="151" y="160" width="306" height="40" rx="5" fill="var(--red-bg)"/><rect x="150" y="159" width="308" height="42" rx="6" fill="none" stroke="var(--red)" stroke-width="1.5"/></g>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<text x="675" y="127" class="phase" text-anchor="middle">PROBE LENGTH</text>
+<text x="675" y="177" class="mono" text-anchor="middle" font-size="39">7</text>
+<text x="675" y="200" class="small" text-anchor="middle">characters</text>
+<g class="waiting"><text x="150" y="242" class="label blue" >Compare the two length-7 fingerprints</text></g>
+<g class="reveal">
+<text x="150" y="242" class="status red" >Fingerprints differ</text>
+<text x="590" y="242" class="small" text-anchor="end">reduce the upper bound</text>
+<text x="28" y="292" class="phase" >BOUNDS</text>
+<text x="675" y="302" class="mono bound" text-anchor="middle">6 ≤ LCE &lt; 7</text>
+<path d="M150 292 H590" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>
+<path d="M414 292 H458" stroke="var(--blue)" stroke-width="4"/>
+<text x="150" y="317" class="mono small" text-anchor="middle">0</text>
+<text x="194" y="317" class="mono small" text-anchor="middle">1</text>
+<text x="238" y="317" class="mono small" text-anchor="middle">2</text>
+<text x="282" y="317" class="mono small" text-anchor="middle">3</text>
+<text x="326" y="317" class="mono small" text-anchor="middle">4</text>
+<text x="370" y="317" class="mono small" text-anchor="middle">5</text>
+<text x="414" y="317" class="mono small" text-anchor="middle">6</text>
+<text x="458" y="317" class="mono small" text-anchor="middle">7</text>
+<text x="502" y="317" class="mono small" text-anchor="middle">8</text>
+<text x="546" y="317" class="mono small" text-anchor="middle">9</text>
+<text x="590" y="317" class="mono small" text-anchor="middle">10</text>
+<circle cx="414" cy="292" r="5" fill="var(--green)"/>
+<circle cx="458" cy="292" r="5" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+</g>
+</g>
+<g id="result" class="scene">
+<text x="28" y="29" class="phase" >RESULT</text>
+<text x="28" y="63" class="heading" >LCE(i, j) = 6</text>
+<text x="772" y="30" class="small" text-anchor="end">Common prefix: “finger”</text>
+<text x="172.0" y="94" class="mono small" text-anchor="middle">+0</text>
+<text x="216.0" y="94" class="mono small" text-anchor="middle">+1</text>
+<text x="260.0" y="94" class="mono small" text-anchor="middle">+2</text>
+<text x="304.0" y="94" class="mono small" text-anchor="middle">+3</text>
+<text x="348.0" y="94" class="mono small" text-anchor="middle">+4</text>
+<text x="392.0" y="94" class="mono small" text-anchor="middle">+5</text>
+<text x="436.0" y="94" class="mono small" text-anchor="middle">+6</text>
+<text x="480.0" y="94" class="mono small" text-anchor="middle">+7</text>
+<text x="524.0" y="94" class="mono small" text-anchor="middle">+8</text>
+<text x="568.0" y="94" class="mono small" text-anchor="middle">+9</text>
+<text x="28" y="132" class="mono label" >T[i …]</text>
+<rect x="150" y="105" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="106" width="262" height="40" rx="5" fill="var(--blue-bg)"/>
+<g><rect x="151" y="106" width="262" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="105" width="264" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<rect x="414" y="106" width="44" height="40" fill="var(--red-bg)"/>
+<text x="172.0" y="133" class="mono char" text-anchor="middle">f</text>
+<path d="M194 106 V146" stroke="var(--line)"/>
+<text x="216.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M238 106 V146" stroke="var(--line)"/>
+<text x="260.0" y="133" class="mono char" text-anchor="middle">n</text>
+<path d="M282 106 V146" stroke="var(--line)"/>
+<text x="304.0" y="133" class="mono char" text-anchor="middle">g</text>
+<path d="M326 106 V146" stroke="var(--line)"/>
+<text x="348.0" y="133" class="mono char" text-anchor="middle">e</text>
+<path d="M370 106 V146" stroke="var(--line)"/>
+<text x="392.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M414 106 V146" stroke="var(--line)"/>
+<text x="436.0" y="133" class="mono char red" text-anchor="middle">p</text>
+<path d="M458 106 V146" stroke="var(--line)"/>
+<text x="480.0" y="133" class="mono char" text-anchor="middle">r</text>
+<path d="M502 106 V146" stroke="var(--line)"/>
+<text x="524.0" y="133" class="mono char" text-anchor="middle">i</text>
+<path d="M546 106 V146" stroke="var(--line)"/>
+<text x="568.0" y="133" class="mono char" text-anchor="middle">n</text>
+<text x="28" y="186" class="mono label" >T[j …]</text>
+<rect x="150" y="159" width="440" height="42" rx="6" fill="var(--cell)" stroke="var(--line)"/>
+<rect x="151" y="160" width="262" height="40" rx="5" fill="var(--blue-bg)"/>
+<g><rect x="151" y="160" width="262" height="40" rx="5" fill="var(--green-bg)"/><rect x="150" y="159" width="264" height="42" rx="6" fill="none" stroke="var(--green)" stroke-width="1.5"/></g>
+<rect x="414" y="160" width="44" height="40" fill="var(--red-bg)"/>
+<text x="172.0" y="187" class="mono char" text-anchor="middle">f</text>
+<path d="M194 160 V200" stroke="var(--line)"/>
+<text x="216.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M238 160 V200" stroke="var(--line)"/>
+<text x="260.0" y="187" class="mono char" text-anchor="middle">n</text>
+<path d="M282 160 V200" stroke="var(--line)"/>
+<text x="304.0" y="187" class="mono char" text-anchor="middle">g</text>
+<path d="M326 160 V200" stroke="var(--line)"/>
+<text x="348.0" y="187" class="mono char" text-anchor="middle">e</text>
+<path d="M370 160 V200" stroke="var(--line)"/>
+<text x="392.0" y="187" class="mono char" text-anchor="middle">r</text>
+<path d="M414 160 V200" stroke="var(--line)"/>
+<text x="436.0" y="187" class="mono char red" text-anchor="middle">t</text>
+<path d="M458 160 V200" stroke="var(--line)"/>
+<text x="480.0" y="187" class="mono char" text-anchor="middle">i</text>
+<path d="M502 160 V200" stroke="var(--line)"/>
+<text x="524.0" y="187" class="mono char" text-anchor="middle">p</text>
+<path d="M546 160 V200" stroke="var(--line)"/>
+<text x="568.0" y="187" class="mono char" text-anchor="middle">s</text>
+<path d="M150 218 V230 M150 224 H414 M414 218 V230" fill="none" stroke="var(--green)" stroke-width="2"/>
+<text x="282" y="252" class="label green" text-anchor="middle">6 matching characters</text>
+<text x="400" y="300" class="status" text-anchor="middle">The next character differs: p ≠ t</text>
+<text x="400" y="331" class="small" text-anchor="middle">Lower bound 6 · upper bound 7 · done</text>
+</g>
+</svg>

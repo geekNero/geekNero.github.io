@@ -1,0 +1,74 @@
+## Introduction
+
+The **Longest Common Extension (LCE)** problem asks how many consecutive characters match between two suffixes of a text.
+More formally, for a string (T) of length (n),
+
+$$
+\operatorname{LCE}(i,j)  
+=\max{\ell\geq 0:T[i..i+\ell)=T[j..j+\ell)}.  
+$$
+One classical solution uses suffix arrays. If you look up where your two query indices sit in the suffix array of $S$ (given the inverse suffix array), the minimum LCP value in the range between the is the LCE of your query. With an RMQ structure on the LCP array, you can do this in $O(1)$ time.
+The drawback is **memory**. Although these structures have linear space complexity, their practical memory requirements can be several times the size of the original text.
+
+The paper [_Practical Performance of Space Efficient Data Structures for Longest Common Extensions_](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39) investigates two approaches to reducing this overhead: **in-place fingerprinting** and **string synchronizing sets**.
+The two algorithms achieve space efficiency through fundamentally different mechanisms and the authors focus on how to engineer them for real-world performance.
+It inspired me to try and implement them on my own.
+
+## In-place fingerprinting
+
+### Reconstructing original string from a fingerprint
+
+As a quick refresher, Karp-Rabin hashes let us check substring equality, but they can't reconstruct the original string. Keeping the hash from growing requires taking a modulo, which drops the quotient and makes comparisons probabilistic.
+
+A packed string in the Word RAM model is like a Karp-Rabin hash without the modulo operations, where the resulting giant integer is split into 64-bit words.
+
+%%include svg here%%
+
+-- Changes from here --
+
+Consider an alphabet of size (\sigma=256), where each symbol occupies one byte. On a 64-bit machine, 8  consecutive characters fit in a single word. Let (B[k]) be the integer represented by the (k)-th block of eight characters: $0\leq B[k]<2^{64}$.
+For any block B[k], the Karp-Rabin hash of the 8 consecutive characters  in the block, let it be $H_{k}$, will be (B[k] modulo q) = $x$.
+If q > $2^{63}$, then $B[i] \in \{H_{k},H_{k}+q\}$. 
+
+Since each block is a 64-bit integer, dividing it by (q) produces a quotient of either zero or one:
+$D[k]=\left\lfloor\frac{B[k]}q\right\rfloor\in{0,1}$.  
+
+Thus, if we know the fingerprint value $H_{k}$, one additional bit is enough to reconstruct the original block. By using prefix fingerprints stored at block boundaries, we can calculate the fingerprint for an individual block.  
+Let $P_k$ denote the fingerprint of the text up to the end of block (k). Then: 
+$H_{k}=(P_k-P_{k-1}\sigma^8)\bmod q$
+
+By ensuring the prefix fingerprint of each block ($P_{k}$) fits in 63 bits, its most significant bit can be repurposed to store the quotient (D[k]).
+Consequently, each 64-bit text block can be overwritten by a 64-bit hybrid fingerprint (D[k]<<63 | $P_{k}$) . Hence the name in-place fingerprinting. 
+
+### Construction
+
+In my implementation, I remap the input's distinct symbols to contiguous integers in $[0, \sigma)$. Using that, I make a pass over the string to pack them into 64-bit blocks—resulting in a word-packed representation of the text. A subsequent pass computes prefix fingerprints and replaces the packed blocks with their encoded representation.  Finally, I precompute $\sigma^{2^k} \bmod q$ for $0 \le k < 64$ to use during LCE queries.
+
+But there's a slight complication.
+The prefix fingerprint value must stays within 63 bits and not take up the MSB. However, our fingerprint modulo allows for hashes $\ge2^{63}$.
+To address this, an offset is added to all hash values and removed when we need to use the hash.
+
+I compute the smallest offset that moves all unsafe prefix fingerprints (those with their MSB set) out of $[2^{63}, q)$, then sort the distances of every safe prefix fingerprint to $2^{63}$. Scanning the sorted distances from that initial offset, I search for the smallest shift that keeps all prefix fingerprints outside $[2^{63}, q)$. This determines a valid offset deterministically in $O(m \log m)$ time, where $m$ is the number of blocks.
+
+### LCE Queries
+
+With the in-place fingerprints built, answering an $\text{LCE}(i, j)$ query breaks down into two stages:
+1. **Exponential Search**: Compare increasingly long substrings to establish an upper and lower bound on the LCE length.
+2. **Binary Search:** Search the narrowed interval for the LCE length.
+
+Both the stages rely on comparing fingerprint values of arbitray substrings.
+
+#### Arbitrary Substring Fingerprints
+Let $P(x)$ denote the fingerprint of the prefix $T[0..x)$ and $H(a, a+d)$ denote the fingerprint of the substring $T[a..a+d)$. 
+Then the fingerprint can be calculated using:
+$$
+\operatorname{H}(a,a+d)= (\operatorname{P}(a+d)-\operatorname{P}(a)\sigma^d) \bmod q
+$$
+Evaluating this requires two prefix fingerprints and $\sigma^d \bmod q$.
+Computing $P(x)$ is straightforward when $x$ coincides with the end of a stored block. When $x$ falls inside a block, the implementation needs to reconstruct the relevant block and calculate the contribution of its initial characters upto $x$.
+
+Now that we have a working implementation, let's take a look at how it compares with the implementations provided in [_Practical Performance of Space Efficient Data Structures for Longest Common Extensions_](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39).
+## Benchmark & Optimisations
+
+
+-- to here --

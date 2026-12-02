@@ -67,47 +67,72 @@
       <figcaption>A single Karp–Rabin hash advances across three packed 64-bit words, extending the running hash modulo p at each step.</figcaption>
     </figure>
 
-    <p>For $\sigma = 256$, a 64 bit block covers 8 characters in Word RAM compression (let&#x27;s call it B[i]). Karp-Rabin hash of those same 8 characters would be the B[i] modulo q.
-    If q &gt; $2^{63}$, then $B[i] \in \{hash, hash+q\}$. </p>
+    <p>Consider an alphabet of size ($\sigma=256$), where each symbol occupies one byte. On a 64-bit machine, 8  consecutive characters fit in a single word.<br> Let (B[k]) be the integer represented by the (k)-th block of eight characters: $0\leq B[k]&lt;2^{64}$.
+    For any block B[k], the Karp-Rabin hash of the 8 consecutive characters  in the block, let it be $H_{k}$, will be (B[k] modulo q) = $x$.
+    If q &gt; $2^{63}$, then $B[i] \in \{H_{k},H_{k}+q\}$.</p>
 
-    <p>Meaning that the quotient $\in$ {0, 1} for a value of q &gt; $2^{63}$.  Inplace fingerprinting uses this concept by ensuring that the hashes always use only 63 bits so the quotient can be stored in 64th bit.
-    This allows us to mantain only the fingerprint and use the MSB to reconstruct the entire string.</p>
+    <p>Since each block is a 64-bit integer, dividing it by (q) produces a quotient of either zero or one:
+    $D[k]=\left\lfloor\frac{B[k]}q\right\rfloor\in{0,1}$.</p>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>If possible, insert an animation demoing this. No need to include the first two diagrams if this is done.</p>
-    </aside>
+    <p>Thus, if we know the fingerprint value $H_{k}$, one additional bit is enough to reconstruct the original block. By using prefix fingerprints stored at block boundaries, we can calculate the fingerprint for an individual block.
+    Let $P_k$ denote the fingerprint of the text up to the end of block (k). Then:
+    $H_{k}=(P_k-P_{k-1}\sigma^8)\bmod q$</p>
 
-    <hr />
+    <p>By ensuring the prefix fingerprint of each block ($P_{k}$) fits in 63 bits, its most significant bit can be repurposed to store the quotient (D[k]).
+    Consequently, each 64-bit text block can be overwritten by a 64-bit hybrid fingerprint (D[k]&lt;&lt;63 | $P_{k}$) . Hence the name in-place fingerprinting.</p>
 
     <h3>Construction</h3>
 
-    <p>In my implementation, I make one pass over the string to convert it into it&#x27;s Word RAM compressed form. And a second pass to convert it inplace with its fingerprint and set MSB to quotient value. To ensure that the hash value stays within 63 bits and not take up the MSB, an offset is added to all hash values and removed when we need to use the hash. By sorting the distance of each hash from $2^{63}$, an offset can be found determinstically in $O(m\log(m))$ where m is the number of blocks.</p>
+    <p>In my implementation, I remap the input&#x27;s distinct symbols to contiguous integers in $[0, \sigma)$. Using that, I make a pass over the string to pack them into 64-bit blocks—resulting in a word-packed representation of the text. A subsequent pass computes prefix fingerprints and replaces the packed blocks with their encoded representation.  Finally, I precompute $\sigma^{2^k} \bmod q$ for $0 \le k &lt; 64$ to use during LCE queries.</p>
 
-    <h3>LCE Query</h3>
+    <p>But there&#x27;s a slight complication.
+    The prefix fingerprint value must stays within 63 bits and not take up the MSB. However, our fingerprint modulo allows for hashes $\ge2^{63}$.
+    To address this, an offset is added to all hash values and removed when we need to use the hash.</p>
 
-    <p>The function lce, takes in the query parameters and does a binary search using increasing powers of two to answer the lce query. It relies
-    on a query_hash function that returns the hash value of any range.</p>
+    <p>I compute the smallest offset that moves all unsafe prefix fingerprints (those with their MSB set) out of $[2^{63}, q)$, then sort the distances of every safe prefix fingerprint to $2^{63}$. Scanning the sorted distances from that initial offset, I search for the smallest shift that keeps all prefix fingerprints outside $[2^{63}, q)$. This determines a valid offset deterministically in $O(m \log m)$ time, where $m$ is the number of blocks.</p>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>Insert diagram of query hash function calls with increasing powers of 2.</p>
-    </aside>
+    <h3>LCE Queries</h3>
 
-    <p>The query_hash function calculates the query using the following formula:
-    $\operatorname{H}(a,a+d)= \operatorname{P}(a+d)-\operatorname{P}(a)b^d \pmod q$, where P(x) is the prefix hash from 0 to $x$.</p>
+    <p>With the in-place fingerprints built, answering an $\text{LCE}(i, j)$ query breaks down into two stages:</p>
 
-    <p>Prefix hash is straightforward when $x$ is on the boundary of a block but when it&#x27;s not, the block containing $x$ has to be reconstructed and the hash value
-    of that block upto $x$ is used to extend the hash value of the previous block.</p>
+    <ol>
+      <li><strong>Exponential Search</strong>: Compare increasingly long substrings to establish an upper and lower bound on the LCE length.</li>
+      <li><strong>Binary Search:</strong> Search the narrowed interval for the LCE length.</li>
+    </ol>
 
-    <hr />
+    <figure class="figure">
+      <a href="./lce-search-animated.svg" aria-label="View the animated LCE search diagram at full size">
+        <img src="./lce-search-animated.svg" width="800" height="350" loading="lazy" decoding="async"
+          alt="Animated LCE search comparing fingerprin and fingertips: exponential search probes lengths 1, 2, 4, and 8, then binary search probes 6 and 7 to find an LCE of 6." />
+      </a>
+      <figcaption>Exponential search narrows the interval; binary search finds the LCE length.</figcaption>
+    </figure>
 
-    <p>Now that we have a working implementation, let&#x27;s take a look at how it compares with the implementations provided in <mark class="draft-inline" title="Reference placeholder">&lt;paper&gt;</mark>:</p>
+    <p>Both the stages rely on comparing fingerprint values of arbitray substrings.</p>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>Find a better sentence than above</p>
-    </aside>
+    <h4>Arbitrary Substring Fingerprints</h4>
+
+    <p>Let $P(x)$ denote the fingerprint of the prefix $T[0..x)$ and $H(a, a+d)$ denote the fingerprint of the substring $T[a..a+d)$.
+    Then the fingerprint can be calculated using:</p>
+
+    <div class="math-block">$$
+    \operatorname{H}(a,a+d)= (\operatorname{P}(a+d)-\operatorname{P}(a)\sigma^d) \bmod q
+    $$</div>
+
+    <p>Evaluating this requires two prefix fingerprints and $\sigma^d \bmod q$.
+    Computing $P(x)$ is straightforward when $x$ coincides with the end of a stored block. When $x$ falls inside a block, the implementation needs to reconstruct the relevant block and calculate the contribution of its initial characters upto $x$.</p>
+
+    <p>Now that we have a working implementation, let&#x27;s take a look at how it compares with the implementations provided in <a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39"><em>Practical Performance of Space Efficient Data Structures for Longest Common Extensions</em></a>.</p>
+
+    <h2>Benchmark &amp; Optimisations</h2>
+
+    <figure class="figure">
+      <a href="./avg_construction_time.svg" aria-label="View the average construction time chart at full size">
+        <img src="./avg_construction_time.svg" width="1100" height="392" loading="lazy" decoding="async"
+          alt="Average construction times over 20 runs on a 40,000-byte input: naive and ultra naive each 0.0001 ms, Prezza 0.0430 ms, and in-place fingerprinting v1 0.2764 ms." />
+      </a>
+      <figcaption>Average construction time over 20 runs on a 40,000-byte input. Lower is better.</figcaption>
+    </figure>
 
     <aside class="draft-note" aria-label="Draft note">
       <span class="draft-label">Draft note</span>
