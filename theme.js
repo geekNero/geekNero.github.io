@@ -44,7 +44,9 @@
       if (el.data) {
         const lineTraces = el.data.flatMap((trace, index) =>
           trace.type === 'scatter' && trace.mode?.includes('lines') ? [index] : []);
-        if (lineTraces.length) Plotly.restyle(el, { 'line.color': accent }, lineTraces);
+        // Preserve each series color; only the marker halo follows the surface.
+        const outlinedMarkers = lineTraces.filter(index => el.data[index].marker?.line?.width);
+        if (outlinedMarkers.length) Plotly.restyle(el, { 'marker.line.color': surface }, outlinedMarkers);
         Plotly.relayout(el, {
           'font.color': text,
           'hoverlabel.bgcolor': surface,
