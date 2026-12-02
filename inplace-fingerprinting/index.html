@@ -113,7 +113,7 @@
 
     <p>Both the stages rely on comparing fingerprint values of arbitray substrings.</p>
 
-    <h4>Arbitrary Substring Fingerprints</h4>
+    <h4 id="arbitrary-substring-fingerprints">Arbitrary Substring Fingerprints</h4>
 
     <p>Let $P(x)$ denote the fingerprint of the prefix $T[0..x)$ and $H(a, a+d)$ denote the fingerprint of the substring $T[a..a+d)$.
     Then the fingerprint can be calculated using:</p>
@@ -182,40 +182,48 @@
       </details>
     </figure>
 
-    <h2>Optimisation 1</h2>
+    <h3>Optimisation-1</h3>
 
-    <p>The byte scan algorithm starts of really well for smaller lce values, but its performance tanks as the LCE values grow higher. Meanwhile, both the fingerprinting implementations do well with higher LCE values which is within expectations.
-    But my implementation performs 8.7x times worse than the reference implementation especially for LCE values $\lt128$ and 2.37x times worse for LCE values $\gt 1024$.</p>
+    <div class="comparison-table" role="region" tabindex="0" aria-label="Version 1 and version 2 comparison">
+    <table>
+    <caption>Modular multiplication totals across measured runs; latency per query. Percentages show the reduction from v1.</caption>
+    <thead><tr><th scope="col">LCE Bucket</th><th scope="col">Mod Muls (v1 → v2)</th><th scope="col">Latency (v1 → v2)</th></tr></thead>
+    <tbody><tr><th scope="row">0–127</th><td>62,166,320 → 33,578,320<br><span class="comparison-reduction">(−46.0%)</span></td><td>737.25 → 395.12 ns<br><span class="comparison-reduction">(−46.4%)</span></td></tr>
+    <tr><th scope="row">128–1023</th><td>97,595,680 → 51,273,280<br><span class="comparison-reduction">(−47.5%)</span></td><td>1121.78 → 584.26 ns<br><span class="comparison-reduction">(−47.9%)</span></td></tr>
+    <tr><th scope="row">1024+</th><td>136,271,360 → 70,412,800<br><span class="comparison-reduction">(−48.3%)</span></td><td>1343.85 → 725.68 ns<br><span class="comparison-reduction">(−46.0%)</span></td></tr></tbody>
+    </table>
+    </div>
 
-    <p>Looking at the numbers, it felt like my implementation was performing heavy operations, which did not scale proportionally with LCE length. So I took another look at my
-    LCE query implementation.</p>
+    <p>The query latencies above were measured on a 40 KB string across three LCE-length buckets ($\lt 128$, $128\text{–}1024$, and $\gt 1024$), with 5,000 unique queries per bucket. Each unique query was executed 4 times per run, and the results were averaged across 20 runs.</p>
 
-    <pre><code class="language-cpp">if (query_hash( x, x + comparison_length) != query_hash(y, y + comparison_length)) </code></pre>
+    <p>Ultra-Naive Scan starts off very fast for short LCEs, but its latency spikes sharply as match lengths grow. Meanwhile, both fingerprinting implementations scale much more gracefully at higher LCE lengths, as expected.
+    Deferring the excellent performance of the 16-byte scan (Naive Scan) for now, let&#x27;s see why my implementation is <strong>8.7x slower</strong> than Reference Prezza for LCEs $\lt 128$, narrowing to <strong>2.37x slower</strong> for LCEs $\gt 1024$.</p>
 
-    <p>For every LCE value I wanted to test, two calls to query_hash were made, which internally made 4 calls to query_prefix_hash calculate this hash.
-    But while we scan for our LCE, only the comparison length changes. So every query_hash call is recomputing the prefix-hash of x and y which is wasteful.
-    Most prefix-hash calls reconstruct a block and perform atleast two modular multiplications. The if condition from above makes 10 modulo multiplications. </p>
+    <p>Looking at the high baseline cost even on short queries, it felt like my implementation was performing heavy operations per-query that did not scale proportionally with LCE length. So I revisited my LCE query implementation.</p>
 
-    <p>Also consider the following expression from earlier:</p>
+    <pre><code class="language-cpp">if (query_hash(a, a + d) != query_hash(c, c + d))</code></pre>
+
+    <p>For every comparison length tested, this check makes two calls to <code>query_hash</code>, which internally trigger four calls to <code>query_prefix_hash</code>. But across an entire LCE query, $a$ and $c$ stay fixed and only comparison length ($d$) changes. So every iteration wastefully recomputes the prefix fingerprints of $a$ and $c$.</p>
+
+    <p>In most cases, each <code>query_hash</code> makes 5 modular multiplications, 2 for each <code>query_prefix_hash</code> call, plus 1 to multiply by $\sigma^d$. That single <code>if</code> condition executes <strong>10 modular multiplications</strong> per step.</p>
+
+    <p>Expanding the substring equality check $H(a, a+d) = H(c, c+d)$ from <a href="#arbitrary-substring-fingerprints">the earlier equation</a> gives:</p>
 
     <div class="math-block">$$
-      P(a+d)-P(a)b^d \equiv P(c+d)-P(c)b^d \pmod p
+      P(a+d)-P(a)b^d \equiv P(c+d)-P(c)b^d \pmod q
     $$</div>
 
     <p>Rearrange:</p>
 
     <div class="math-block">$$
-     \boxed{ P(a+d)-P(c+d) \equiv (P(a)-P(c))b^d \pmod p }
+     \boxed{ P(a+d)-P(c+d) \equiv (P(a)-P(c))b^d \bmod q }
     $$</div>
 
-    <p>Using the above equation, we can pre-compute the value of $(P(a)-P(c)) \pmod p$  and avoid atleast 4 modular multiplications for each query. </p>
+    <p>Using this form, we can precompute $(P(a) - P(c)) \bmod q$ once at the start of the LCE query. This saves 2 modular multiplications each for $P(a)$ and $P(c)$, and one modular multiplication by $\sigma^{d}$, cutting the per-step cost from <strong>10 down to 5 modular multiplications</strong> in the general case.</p>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>Skipping mention of how we save up on calculating b^d since it&#x27;ll cross the current context</p>
-    </aside>
+    <p>That hoists both $P(a)$ and $P(c)$ out of the search loop and factors out $\sigma^d$, cutting the per-step cost from <strong>10 down to 5 modular multiplications</strong> in the general case.</p>
 
-    <p>Let&#x27;s re-run the benchmark:</p>
+    <p>Let this be the v2 version of our algorithm and look into comparisons between v1 and v2:</p>
 
     <h2>Results 2:</h2>
 

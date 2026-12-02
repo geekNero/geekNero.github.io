@@ -169,6 +169,12 @@ article img { display: block; max-width: 100%; height: auto; }
 .chart-data table { margin: 1rem 0 0; font-variant-numeric: tabular-nums; }
 .chart-data caption { text-align: left; color: var(--muted); padding-bottom: 0.75rem; }
 .chart-data td { text-align: right; white-space: nowrap; }
+.comparison-table { overflow-x: auto; margin: 1.5rem 0; }
+.comparison-table table { display: table; margin: 0; font-variant-numeric: tabular-nums; }
+.comparison-table th, .comparison-table td { white-space: nowrap; }
+.comparison-table caption { text-align: left; color: var(--muted); font-size: 0.875rem; padding-bottom: 0.75rem; }
+.comparison-reduction { color: var(--accent); }
+.comparison-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.5rem 0; }
 
 /* Visible editorial markers from the unfinished article draft. */
