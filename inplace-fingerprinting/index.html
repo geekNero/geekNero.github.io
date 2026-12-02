@@ -76,7 +76,7 @@
 
     <p>Thus, if we know the fingerprint value $H_{k}$, one additional bit is enough to reconstruct the original block. By using prefix fingerprints stored at block boundaries, we can calculate the fingerprint for an individual block.
     Let $P_k$ denote the fingerprint of the text up to the end of block (k). Then:
-    $H_{k}=(P_k-P_{k-1}\sigma^8)\bmod q$</p>
+    $H_{k}=(P_k-P_{k-1}\cdot \sigma^8)\bmod q$</p>
 
     <p>By ensuring the prefix fingerprint of each block ($P_{k}$) fits in 63 bits, its most significant bit can be repurposed to store the quotient (D[k]).
     Consequently, each 64-bit text block can be overwritten by a 64-bit hybrid fingerprint (D[k]&lt;&lt;63 | $P_{k}$) . Hence the name in-place fingerprinting.</p>
@@ -116,7 +116,7 @@
     Then the fingerprint can be calculated using:</p>
 
     <div class="math-block">$$
-    \operatorname{H}(a,a+d)= (\operatorname{P}(a+d)-\operatorname{P}(a)\sigma^d) \bmod q
+    \operatorname{H}(a,a+d)= (\operatorname{P}(a+d)-\operatorname{P}(a)\cdot\sigma^d) \bmod q
     $$</div>
 
     <p>Evaluating this requires two prefix fingerprints and $\sigma^d \bmod q$.
