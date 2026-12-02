@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="496" viewBox="0 0 1100 496" role="img" aria-labelledby="title desc">
-<title id="title">Text blocks, packed words, and cumulative Karp–Rabin fingerprints</title>
-<desc id="desc">The 24-byte ASCII text in_place_fingerprinting! is split into three eight-byte blocks. Each block is packed into a 64-bit integer, most significant byte first. Beneath each word is the hash of all text from the start through the end of that block.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460" role="img" aria-labelledby="title desc">
+<title id="title">Text blocks, packed words, and a sliding Karp–Rabin fingerprint</title>
+<desc id="desc">The 24-byte ASCII text in_place_fingerprinting! is split into three eight-byte blocks. Each block is packed into a 64-bit integer, most significant byte first. A single Karp–Rabin hash block slides across the packed words, updating the running fingerprint at each step.</desc>
 <style>
 /* When embedded as an image, this follows the parent page's color-scheme. */
 :root {
@@ -18,7 +18,6 @@
   --hash-border: #bfdccc;
   --hash-text: #17664b;
   --progress: #4d9676;
-  --progress-track: #e5ebe8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -36,107 +35,191 @@
     --hash-border: #4c6e57;
     --hash-text: #b5dfbf;
     --progress: #91c6a5;
-    --progress-track: #39443d;
   }
 }
-text{font-family:Helvetica,Arial,sans-serif;fill:var(--text)}.mono{font-family:Menlo,Consolas,monospace}.label{font-size:17px;font-weight:600}.small{font-size:13px;fill:var(--muted)}.hex{font-size:18px}.index{font-size:13px;fill:var(--index)}.arrow{fill:none;stroke:var(--arrow);stroke-width:1.5;marker-end:url(#arrow)}
-</style>
-<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--arrow)" stroke-width="1.2"/></marker></defs>
-<rect width="1100" height="496" rx="16" fill="var(--background)"/>
-<text x="30" y="39" font-size="21" font-weight="600">From text to prefix fingerprints</text>
-<text x="1070" y="39" text-anchor="end" class="small">8 bytes per block · 64 bits per word</text>
-<text x="30" y="119" class="label">Text</text>
-<text x="30" y="141" class="small">8 ASCII characters</text>
-<text x="30" y="255" class="label">Packed words</text>
-<text x="30" y="277" class="small">64-bit integers · hex</text>
-<text x="30" y="389" class="label">Prefix hashes</text>
-<text x="30" y="411" class="small">From the start to here</text>
+text { font-family: Helvetica, Arial, sans-serif; fill: var(--text); }
+.mono { font-family: Menlo, Consolas, monospace; }
+.label { font-size: 17px; font-weight: 600; }
+.small { font-size: 13px; fill: var(--muted); }
+.hex { font-size: 18px; }
+.index { font-size: 13px; fill: var(--index); }
+.hash-text { fill: var(--hash-text); }
+.arrow { fill: none; stroke: var(--arrow); stroke-width: 1.5; marker-end: url(#arrow); }
 
-<text x="359.0" y="79" text-anchor="middle" class="index">BLOCK 0</text>
-<rect x="220" y="94" width="278" height="66" rx="7" fill="var(--block)" stroke="var(--block-border)"/>
-<text x="237.375" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
-<path d="M254.75 95 V159" stroke="var(--divider)"/>
-<text x="272.125" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
-<path d="M289.5 95 V159" stroke="var(--divider)"/>
-<text x="306.875" y="135" text-anchor="middle" class="mono" font-size="23">_</text>
-<path d="M324.25 95 V159" stroke="var(--divider)"/>
-<text x="341.625" y="135" text-anchor="middle" class="mono" font-size="23">p</text>
-<path d="M359.0 95 V159" stroke="var(--divider)"/>
-<text x="376.375" y="135" text-anchor="middle" class="mono" font-size="23">l</text>
-<path d="M393.75 95 V159" stroke="var(--divider)"/>
-<text x="411.125" y="135" text-anchor="middle" class="mono" font-size="23">a</text>
-<path d="M428.5 95 V159" stroke="var(--divider)"/>
-<text x="445.875" y="135" text-anchor="middle" class="mono" font-size="23">c</text>
-<path d="M463.25 95 V159" stroke="var(--divider)"/>
-<text x="480.625" y="135" text-anchor="middle" class="mono" font-size="23">e</text>
-<path class="arrow" d="M359.0 172 V214"/>
-<rect x="220" y="226" width="278" height="69" rx="7" fill="var(--word)" stroke="var(--word-border)"/>
-<text x="234" y="247" class="index">W[0]</text>
-<text x="359.0" y="276" text-anchor="middle" class="mono hex">0x696E5F706C616365</text>
-<path class="arrow" d="M359.0 307 V347"/>
-<rect x="220" y="359" width="278" height="71" rx="7" fill="var(--hash)" stroke="var(--hash-border)"/>
-<text x="234" y="380" class="index">H[0]</text>
-<text x="359.0" y="411" text-anchor="middle" class="mono hex" style="fill:var(--hash-text)">0x696E5F706C616365</text>
-<text x="359.0" y="451" text-anchor="middle" class="small">Hash of the first 8 bytes</text>
-<rect x="323.0" y="462" width="22" height="4" rx="2" fill="var(--progress)"/>
-<rect x="348.0" y="462" width="22" height="4" rx="2" fill="var(--progress-track)"/>
-<rect x="373.0" y="462" width="22" height="4" rx="2" fill="var(--progress-track)"/>
-<text x="645.0" y="79" text-anchor="middle" class="index">BLOCK 1</text>
-<rect x="506" y="94" width="278" height="66" rx="7" fill="var(--block)" stroke="var(--block-border)"/>
-<text x="523.375" y="135" text-anchor="middle" class="mono" font-size="23">_</text>
-<path d="M540.75 95 V159" stroke="var(--divider)"/>
-<text x="558.125" y="135" text-anchor="middle" class="mono" font-size="23">f</text>
-<path d="M575.5 95 V159" stroke="var(--divider)"/>
-<text x="592.875" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
-<path d="M610.25 95 V159" stroke="var(--divider)"/>
-<text x="627.625" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
-<path d="M645.0 95 V159" stroke="var(--divider)"/>
-<text x="662.375" y="135" text-anchor="middle" class="mono" font-size="23">g</text>
-<path d="M679.75 95 V159" stroke="var(--divider)"/>
-<text x="697.125" y="135" text-anchor="middle" class="mono" font-size="23">e</text>
-<path d="M714.5 95 V159" stroke="var(--divider)"/>
-<text x="731.875" y="135" text-anchor="middle" class="mono" font-size="23">r</text>
-<path d="M749.25 95 V159" stroke="var(--divider)"/>
-<text x="766.625" y="135" text-anchor="middle" class="mono" font-size="23">p</text>
-<path class="arrow" d="M645.0 172 V214"/>
-<rect x="506" y="226" width="278" height="69" rx="7" fill="var(--word)" stroke="var(--word-border)"/>
-<text x="520" y="247" class="index">W[1]</text>
-<text x="645.0" y="276" text-anchor="middle" class="mono hex">0x5F66696E67657270</text>
-<path class="arrow" d="M645.0 307 V347"/>
-<rect x="506" y="359" width="278" height="71" rx="7" fill="var(--hash)" stroke="var(--hash-border)"/>
-<text x="520" y="380" class="index">H[1]</text>
-<text x="645.0" y="411" text-anchor="middle" class="mono hex" style="fill:var(--hash-text)">0x7C64C9F5D954F2FE</text>
-<text x="645.0" y="451" text-anchor="middle" class="small">Hash of the first 16 bytes</text>
-<rect x="609.0" y="462" width="22" height="4" rx="2" fill="var(--progress)"/>
-<rect x="634.0" y="462" width="22" height="4" rx="2" fill="var(--progress)"/>
-<rect x="659.0" y="462" width="22" height="4" rx="2" fill="var(--progress-track)"/>
-<text x="931.0" y="79" text-anchor="middle" class="index">BLOCK 2</text>
-<rect x="792" y="94" width="278" height="66" rx="7" fill="var(--block)" stroke="var(--block-border)"/>
-<text x="809.375" y="135" text-anchor="middle" class="mono" font-size="23">r</text>
-<path d="M826.75 95 V159" stroke="var(--divider)"/>
-<text x="844.125" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
-<path d="M861.5 95 V159" stroke="var(--divider)"/>
-<text x="878.875" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
-<path d="M896.25 95 V159" stroke="var(--divider)"/>
-<text x="913.625" y="135" text-anchor="middle" class="mono" font-size="23">t</text>
-<path d="M931.0 95 V159" stroke="var(--divider)"/>
-<text x="948.375" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
-<path d="M965.75 95 V159" stroke="var(--divider)"/>
-<text x="983.125" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
-<path d="M1000.5 95 V159" stroke="var(--divider)"/>
-<text x="1017.875" y="135" text-anchor="middle" class="mono" font-size="23">g</text>
-<path d="M1035.25 95 V159" stroke="var(--divider)"/>
-<text x="1052.625" y="135" text-anchor="middle" class="mono" font-size="23">!</text>
-<path class="arrow" d="M931.0 172 V214"/>
-<rect x="792" y="226" width="278" height="69" rx="7" fill="var(--word)" stroke="var(--word-border)"/>
-<text x="806" y="247" class="index">W[2]</text>
-<text x="931.0" y="276" text-anchor="middle" class="mono hex">0x72696E74696E6721</text>
-<path class="arrow" d="M931.0 307 V347"/>
-<rect x="792" y="359" width="278" height="71" rx="7" fill="var(--hash)" stroke="var(--hash-border)"/>
-<text x="806" y="380" class="index">H[2]</text>
-<text x="931.0" y="411" text-anchor="middle" class="mono hex" style="fill:var(--hash-text)">0x4393ACC12C2F5FED</text>
-<text x="931.0" y="451" text-anchor="middle" class="small">Hash of the first 24 bytes</text>
-<rect x="895.0" y="462" width="22" height="4" rx="2" fill="var(--progress)"/>
-<rect x="920.0" y="462" width="22" height="4" rx="2" fill="var(--progress)"/>
-<rect x="945.0" y="462" width="22" height="4" rx="2" fill="var(--progress)"/>
-<text x="30" y="481" class="small" style="font-size:11px">Byte base 256 · p = 2⁶³ + 29 · initial hash 0 · most significant byte first</text></svg>
+/* Default (static final result): final hash value visible at W[2] */
+.hash-val-0, .hash-val-1 { opacity: 0; }
+.hash-val-2 { opacity: 1; }
+
+/* Triggered when loaded with #animate */
+#animate:target .hash-window {
+  animation: slide-hash 4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+#animate:target .hash-val-0 {
+  animation: show-val-0 4s linear forwards;
+}
+#animate:target .hash-val-1 {
+  animation: show-val-1 4s linear forwards;
+}
+#animate:target .hash-val-2 {
+  animation: show-val-2 4s linear forwards;
+}
+#animate:target .word-0 {
+  animation: active-word-0 4s linear forwards;
+}
+#animate:target .word-1 {
+  animation: active-word-1 4s linear forwards;
+}
+#animate:target .word-2 {
+  animation: active-word-2 4s linear forwards;
+}
+
+@keyframes slide-hash {
+  0%   { opacity: 0; transform: translateX(-572px); }
+  4%   { opacity: 1; transform: translateX(-572px); }
+  28%  { opacity: 1; transform: translateX(-572px); }
+  38%  { opacity: 1; transform: translateX(-286px); }
+  62%  { opacity: 1; transform: translateX(-286px); }
+  72%  { opacity: 1; transform: translateX(0px); }
+  100% { opacity: 1; transform: translateX(0px); }
+}
+
+@keyframes show-val-0 {
+  0%, 33%   { opacity: 1; }
+  36%, 100% { opacity: 0; }
+}
+
+@keyframes show-val-1 {
+  0%, 36%   { opacity: 0; }
+  40%, 67%  { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+@keyframes show-val-2 {
+  0%, 70%   { opacity: 0; }
+  74%, 100% { opacity: 1; }
+}
+
+@keyframes active-word-0 {
+  0%        { stroke: var(--word-border); stroke-width: 1; }
+  5%, 27%   { stroke: var(--progress); stroke-width: 2; }
+  32%, 100% { stroke: var(--word-border); stroke-width: 1; }
+}
+
+@keyframes active-word-1 {
+  0%, 34%   { stroke: var(--word-border); stroke-width: 1; }
+  38%, 61%  { stroke: var(--progress); stroke-width: 2; }
+  66%, 100% { stroke: var(--word-border); stroke-width: 1; }
+}
+
+@keyframes active-word-2 {
+  0%, 68%   { stroke: var(--word-border); stroke-width: 1; }
+  72%, 92%  { stroke: var(--progress); stroke-width: 2; }
+  100%      { stroke: var(--word-border); stroke-width: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #animate:target * {
+    animation: none !important;
+  }
+}
+</style>
+
+<defs>
+  <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--arrow)" stroke-width="1.2" />
+  </marker>
+</defs>
+
+<g id="animate">
+  <rect width="1100" height="460" rx="16" fill="var(--background)" />
+
+  <text x="30" y="39" font-size="21" font-weight="600">From text to Karp–Rabin fingerprint</text>
+  <text x="1070" y="39" text-anchor="end" class="small">8 bytes per block · 64 bits per word</text>
+
+  <text x="30" y="119" class="label">Text</text>
+  <text x="30" y="141" class="small">8 ASCII characters</text>
+  <text x="30" y="255" class="label">Packed words</text>
+  <text x="30" y="277" class="small">64-bit integers · hex</text>
+  <text x="30" y="389" class="label">Karp–Rabin hash</text>
+  <text x="30" y="411" class="small">Single running hash</text>
+
+  
+  <text x="359.0" y="79" text-anchor="middle" class="index">BLOCK 0</text>
+  <rect x="220" y="94" width="278" height="66" rx="7" fill="var(--block)" stroke="var(--block-border)" />
+  <text x="237.375" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
+  <path d="M254.75 95 V159" stroke="var(--divider)" />
+  <text x="272.125" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
+  <path d="M289.5 95 V159" stroke="var(--divider)" />
+  <text x="306.875" y="135" text-anchor="middle" class="mono" font-size="23">_</text>
+  <path d="M324.25 95 V159" stroke="var(--divider)" />
+  <text x="341.625" y="135" text-anchor="middle" class="mono" font-size="23">p</text>
+  <path d="M359.0 95 V159" stroke="var(--divider)" />
+  <text x="376.375" y="135" text-anchor="middle" class="mono" font-size="23">l</text>
+  <path d="M393.75 95 V159" stroke="var(--divider)" />
+  <text x="411.125" y="135" text-anchor="middle" class="mono" font-size="23">a</text>
+  <path d="M428.5 95 V159" stroke="var(--divider)" />
+  <text x="445.875" y="135" text-anchor="middle" class="mono" font-size="23">c</text>
+  <path d="M463.25 95 V159" stroke="var(--divider)" />
+  <text x="480.625" y="135" text-anchor="middle" class="mono" font-size="23">e</text>
+  <path class="arrow" d="M359.0 172 V214" />
+  <rect class="word-0" x="220" y="226" width="278" height="69" rx="7" fill="var(--word)" stroke="var(--word-border)" />
+  <text x="234" y="247" class="index">W[0]</text>
+  <text x="359.0" y="276" text-anchor="middle" class="mono hex">0x696E5F706C616365</text>
+
+  
+  <text x="645.0" y="79" text-anchor="middle" class="index">BLOCK 1</text>
+  <rect x="506" y="94" width="278" height="66" rx="7" fill="var(--block)" stroke="var(--block-border)" />
+  <text x="523.375" y="135" text-anchor="middle" class="mono" font-size="23">_</text>
+  <path d="M540.75 95 V159" stroke="var(--divider)" />
+  <text x="558.125" y="135" text-anchor="middle" class="mono" font-size="23">f</text>
+  <path d="M575.5 95 V159" stroke="var(--divider)" />
+  <text x="592.875" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
+  <path d="M610.25 95 V159" stroke="var(--divider)" />
+  <text x="627.625" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
+  <path d="M645.0 95 V159" stroke="var(--divider)" />
+  <text x="662.375" y="135" text-anchor="middle" class="mono" font-size="23">g</text>
+  <path d="M679.75 95 V159" stroke="var(--divider)" />
+  <text x="697.125" y="135" text-anchor="middle" class="mono" font-size="23">e</text>
+  <path d="M714.5 95 V159" stroke="var(--divider)" />
+  <text x="731.875" y="135" text-anchor="middle" class="mono" font-size="23">r</text>
+  <path d="M749.25 95 V159" stroke="var(--divider)" />
+  <text x="766.625" y="135" text-anchor="middle" class="mono" font-size="23">p</text>
+  <path class="arrow" d="M645.0 172 V214" />
+  <rect class="word-1" x="506" y="226" width="278" height="69" rx="7" fill="var(--word)" stroke="var(--word-border)" />
+  <text x="520" y="247" class="index">W[1]</text>
+  <text x="645.0" y="276" text-anchor="middle" class="mono hex">0x5F66696E67657270</text>
+
+  
+  <text x="931.0" y="79" text-anchor="middle" class="index">BLOCK 2</text>
+  <rect x="792" y="94" width="278" height="66" rx="7" fill="var(--block)" stroke="var(--block-border)" />
+  <text x="809.375" y="135" text-anchor="middle" class="mono" font-size="23">r</text>
+  <path d="M826.75 95 V159" stroke="var(--divider)" />
+  <text x="844.125" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
+  <path d="M861.5 95 V159" stroke="var(--divider)" />
+  <text x="878.875" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
+  <path d="M896.25 95 V159" stroke="var(--divider)" />
+  <text x="913.625" y="135" text-anchor="middle" class="mono" font-size="23">t</text>
+  <path d="M931.0 95 V159" stroke="var(--divider)" />
+  <text x="948.375" y="135" text-anchor="middle" class="mono" font-size="23">i</text>
+  <path d="M965.75 95 V159" stroke="var(--divider)" />
+  <text x="983.125" y="135" text-anchor="middle" class="mono" font-size="23">n</text>
+  <path d="M1000.5 95 V159" stroke="var(--divider)" />
+  <text x="1017.875" y="135" text-anchor="middle" class="mono" font-size="23">g</text>
+  <path d="M1035.25 95 V159" stroke="var(--divider)" />
+  <text x="1052.625" y="135" text-anchor="middle" class="mono" font-size="23">!</text>
+  <path class="arrow" d="M931.0 172 V214" />
+  <rect class="word-2" x="792" y="226" width="278" height="69" rx="7" fill="var(--word)" stroke="var(--word-border)" />
+  <text x="806" y="247" class="index">W[2]</text>
+  <text x="931.0" y="276" text-anchor="middle" class="mono hex">0x72696E74696E6721</text>
+
+  
+  <g class="hash-window">
+    <path class="arrow" d="M931.0 307 V347" />
+    <rect x="792" y="359" width="278" height="71" rx="7" fill="var(--hash)" stroke="var(--hash-border)" />
+    <text x="806" y="380" class="index">H</text>
+    <text x="931.0" y="411" text-anchor="middle" class="mono hex hash-text hash-val-0">0x696E5F706C616365</text>
+    <text x="931.0" y="411" text-anchor="middle" class="mono hex hash-text hash-val-1">0x7C64C9F5D954F2FE</text>
+    <text x="931.0" y="411" text-anchor="middle" class="mono hex hash-text hash-val-2">0x4393ACC12C2F5FED</text>
+  </g>
+</g>
+</svg>

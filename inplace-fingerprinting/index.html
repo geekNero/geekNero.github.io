@@ -7,6 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23111214'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23e2e4e9' font-family='monospace' font-weight='600'>J</text></svg>">
   <link rel="stylesheet" href="../style.css" />
   <script src="../theme.js"></script>
+  <script defer src="./fingerprint-demo.js"></script>
 
   <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -58,11 +59,12 @@
 
     <p>A packed string in the Word RAM model is like a Karp-Rabin hash without the modulo operations, where the resulting giant integer is split into 64-bit words.</p>
 
-    <figure class="figure">
+    <figure class="figure" data-fingerprint-demo>
       <a href="./fingerprint-blocks.svg" aria-label="View the fingerprint blocks diagram at full size">
-        <img src="./fingerprint-blocks.svg" width="1100" height="496"
-          alt="Text split into eight-byte blocks, each packed into a 64-bit word, with cumulative Karp–Rabin prefix hashes beneath the words." />
+        <img id="fingerprint-diagram" src="./fingerprint-blocks.svg" width="1100" height="680"
+          alt="A single Karp–Rabin hash advances across three packed 64-bit words, extending the running hash modulo p at each step." />
       </a>
+      <figcaption>A single Karp–Rabin hash advances across three packed 64-bit words, extending the running hash modulo p at each step.</figcaption>
     </figure>
 
     <p>For $\sigma = 256$, a 64 bit block covers 8 characters in Word RAM compression (let&#x27;s call it B[i]). Karp-Rabin hash of those same 8 characters would be the B[i] modulo q.
