@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../style.css" />
   <script src="../theme.js"></script>
   <script defer src="./fingerprint-demo.js"></script>
+  <script defer src="./article-navigation.js"></script>
 
   <script defer src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
   <script defer src="./query-time-chart.js"></script>
@@ -23,12 +24,33 @@
       ]
     });"></script>
 </head>
-<body>
+<body class="post-page">
   <div class="topbar">
     <a href="../">~/geekNero</a>
     <button id="theme-toggle" aria-label="Switch to light mode">Light mode</button>
   </div>
 
+  <div class="post-layout">
+    <aside class="post-sidebar">
+      <details class="post-toc" open>
+        <summary>On this page</summary>
+        <nav aria-label="Table of contents">
+          <ul>
+            <li class="toc-level-2"><a href="#introduction">Introduction</a></li>
+            <li class="toc-level-2"><a href="#in-place-fingerprinting">In-place fingerprinting</a></li>
+            <li class="toc-level-3"><a href="#reconstructing-original-string-from-a-fingerprint">Reconstructing original string from a fingerprint</a></li>
+            <li class="toc-level-3"><a href="#construction">Construction</a></li>
+            <li class="toc-level-3"><a href="#lce-queries">LCE Queries</a></li>
+            <li class="toc-level-4"><a href="#arbitrary-substring-fingerprints">Arbitrary Substring Fingerprints</a></li>
+            <li class="toc-level-2"><a href="#benchmark-optimisations">Benchmark &amp; Optimisations</a></li>
+            <li class="toc-level-3"><a href="#construction-time">Construction Time</a></li>
+            <li class="toc-level-3"><a href="#query-time">Query Time</a></li>
+            <li class="toc-level-3"><a href="#optimisation-1">Optimisation-1</a></li>
+            <li class="toc-level-2"><a href="#results-2">Results 2:</a></li>
+          </ul>
+        </nav>
+      </details>
+    </aside>
   <article>
     <header>
       <h1>In-Place Fingerprinting for Space-Efficient LCE</h1>
@@ -37,7 +59,7 @@
       </div>
     </header>
 
-    <h2>Introduction</h2>
+    <h2 id="introduction">Introduction</h2>
 
     <p>The <strong>Longest Common Extension (LCE)</strong> problem asks how many consecutive characters match between two suffixes of a text.
     More formally, for a string (T) of length (n),</p>
@@ -54,9 +76,9 @@
     The two algorithms achieve space efficiency through fundamentally different mechanisms and the authors focus on how to engineer them for real-world performance.
     It inspired me to try and implement them on my own.</p>
 
-    <h2>In-place fingerprinting</h2>
+    <h2 id="in-place-fingerprinting">In-place fingerprinting</h2>
 
-    <h3>Reconstructing original string from a fingerprint</h3>
+    <h3 id="reconstructing-original-string-from-a-fingerprint">Reconstructing original string from a fingerprint</h3>
 
     <p>As a quick refresher, Karp-Rabin hashes let us check substring equality, but they can&#x27;t reconstruct the original string. Keeping the hash from growing requires taking a modulo, which drops the quotient and makes comparisons probabilistic.</p>
 
@@ -84,7 +106,7 @@
     <p>By ensuring the prefix fingerprint of each block ($P_{k}$) fits in 63 bits, its most significant bit can be repurposed to store the quotient (D[k]).
     Consequently, each 64-bit text block can be overwritten by a 64-bit hybrid fingerprint (D[k]&lt;&lt;63 | $P_{k}$) . Hence the name in-place fingerprinting.</p>
 
-    <h3>Construction</h3>
+    <h3 id="construction">Construction</h3>
 
     <p>In my implementation, I remap the input&#x27;s distinct symbols to contiguous integers in $[0, \sigma)$. Using that, I make a pass over the string to pack them into 64-bit blocks—resulting in a word-packed representation of the text. A subsequent pass computes prefix fingerprints and replaces the packed blocks with their encoded representation.  Finally, I precompute $\sigma^{2^k} \bmod q$ for $0 \le k &lt; 64$ to use during LCE queries.</p>
 
@@ -94,7 +116,7 @@
 
     <p>I compute the smallest offset that moves all unsafe prefix fingerprints (those with their MSB set) out of $[2^{63}, q)$, then sort the distances of every safe prefix fingerprint to $2^{63}$. Scanning the sorted distances from that initial offset, I search for the smallest shift that keeps all prefix fingerprints outside $[2^{63}, q)$. This determines a valid offset deterministically in $O(m \log m)$ time, where $m$ is the number of blocks.</p>
 
-    <h3>LCE Queries</h3>
+    <h3 id="lce-queries">LCE Queries</h3>
 
     <p>With the in-place fingerprints built, answering an $\text{LCE}(i, j)$ query breaks down into two stages:</p>
 
@@ -127,9 +149,9 @@
 
     <p>Now that we have a working implementation, let&#x27;s take a look at how it compares with the implementations provided in <a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39"><em>Practical Performance of Space Efficient Data Structures for Longest Common Extensions</em></a>.</p>
 
-    <h2>Benchmark &amp; Optimisations</h2>
+    <h2 id="benchmark-optimisations">Benchmark &amp; Optimisations</h2>
 
-    <h3>Construction Time</h3>
+    <h3 id="construction-time">Construction Time</h3>
 
     <figure class="figure">
       <a href="./avg_construction_time.svg" aria-label="View the average construction time chart at full size">
@@ -156,7 +178,7 @@
 
     <p>Because both of these differences were intended, I did not look into optimising construction time. The Word RAM bit-packing pass also allows me to later extend my implementation to operate on Unicode code points, which right now can return an LCE that ends partway through a UTF-8 character.</p>
 
-    <h3>Query Time</h3>
+    <h3 id="query-time">Query Time</h3>
 
     <figure class="figure query-benchmark">
       <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
@@ -182,17 +204,8 @@
       </details>
     </figure>
 
-    <h3>Optimisation-1</h3>
+    <h3 id="optimisation-1">Optimisation-1</h3>
 
-    <div class="comparison-table" role="region" tabindex="0" aria-label="Version 1 and version 2 comparison">
-    <table>
-    <caption>Modular multiplication totals across measured runs; latency per query. Percentages show the reduction from v1.</caption>
-    <thead><tr><th scope="col">LCE Bucket</th><th scope="col">Mod Muls (v1 → v2)</th><th scope="col">Latency (v1 → v2)</th></tr></thead>
-    <tbody><tr><th scope="row">0–127</th><td>62,166,320 → 33,578,320<br><span class="comparison-reduction">(−46.0%)</span></td><td>737.25 → 395.12 ns<br><span class="comparison-reduction">(−46.4%)</span></td></tr>
-    <tr><th scope="row">128–1023</th><td>97,595,680 → 51,273,280<br><span class="comparison-reduction">(−47.5%)</span></td><td>1121.78 → 584.26 ns<br><span class="comparison-reduction">(−47.9%)</span></td></tr>
-    <tr><th scope="row">1024+</th><td>136,271,360 → 70,412,800<br><span class="comparison-reduction">(−48.3%)</span></td><td>1343.85 → 725.68 ns<br><span class="comparison-reduction">(−46.0%)</span></td></tr></tbody>
-    </table>
-    </div>
 
     <p>The query latencies above were measured on a 40 KB string across three LCE-length buckets ($\lt 128$, $128\text{–}1024$, and $\gt 1024$), with 5,000 unique queries per bucket. Each unique query was executed 4 times per run, and the results were averaged across 20 runs.</p>
 
@@ -224,14 +237,44 @@
     <p>That hoists both $P(a)$ and $P(c)$ out of the search loop and factors out $\sigma^d$, cutting the per-step cost from <strong>10 down to 5 modular multiplications</strong> in the general case.</p>
 
     <p>Let this be the v2 version of our algorithm and look into comparisons between v1 and v2:</p>
+    <div class="comparison-table" role="region" tabindex="0" aria-label="Version 1 and version 2 comparison">
+    <table>
+    <caption>Modular multiplication totals across measured runs; latency per query. Percentages show the reduction from v1.</caption>
+    <thead><tr><th scope="col">LCE Bucket</th><th scope="col">Mod Muls (v1 → v2)</th><th scope="col">Latency (v1 → v2)</th></tr></thead>
+    <tbody><tr><th scope="row">0–127</th><td>62,166,320 → 33,578,320<br><span class="comparison-reduction">(−46.0%)</span></td><td>737.25 → 395.12 ns<br><span class="comparison-reduction">(−46.4%)</span></td></tr>
+    <tr><th scope="row">128–1023</th><td>97,595,680 → 51,273,280<br><span class="comparison-reduction">(−47.5%)</span></td><td>1121.78 → 584.26 ns<br><span class="comparison-reduction">(−47.9%)</span></td></tr>
+    <tr><th scope="row">1024+</th><td>136,271,360 → 70,412,800<br><span class="comparison-reduction">(−48.3%)</span></td><td>1343.85 → 725.68 ns<br><span class="comparison-reduction">(−46.0%)</span></td></tr></tbody>
+    </table>
+    </div>
 
-    <h2>Results 2:</h2>
+
+    <h2 id="results-2">Results 2:</h2>
 
     <p>Time comparison:</p>
 
-    <figure class="draft-image" aria-label="Image placeholder">
-      <span class="draft-label">Image placeholder</span>
-      <figcaption>Pasted image 20261201205727.png</figcaption>
+    <figure class="figure query-benchmark">
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
+        <div id="query-time-v2-chart" class="chart query-time-chart" role="group" aria-label="Line chart comparing query time for all five algorithms, including in-place fingerprinting v1 and v2" aria-describedby="query-time-v2-caption">
+          <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
+        </div>
+      </div>
+      <figcaption id="query-time-v2-caption">Query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <details class="chart-data">
+        <summary>View data (ns)</summary>
+        <table>
+          <caption>Query time by algorithm and LCE length, in nanoseconds</caption>
+          <thead>
+            <tr><th scope="col">Algorithm</th><th scope="col">0–127</th><th scope="col">128–1023</th><th scope="col">1024+</th></tr>
+          </thead>
+          <tbody>
+            <tr data-algorithm="naive"><th scope="row">Naive Scan</th><td>15.12</td><td>40.86</td><td>159.15</td></tr>
+            <tr data-algorithm="ultra_naive"><th scope="row">Ultra naive scan</th><td>23.68</td><td>158.98</td><td>1449.84</td></tr>
+            <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>85.19</td><td>342.99</td><td>567.90</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v1"><th scope="row">In-place fingerprinting v1</th><td>737.25</td><td>1121.78</td><td>1343.85</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v2"><th scope="row">In-place fingerprinting v2</th><td>395.12</td><td>584.26</td><td>725.68</td></tr>
+          </tbody>
+        </table>
+      </details>
     </figure>
 
     <figure class="draft-image" aria-label="Image placeholder">
@@ -246,6 +289,7 @@
       <p>Insert comparison with rest of the algorithms</p>
     </aside>
   </article>
+  </div>
 
 </body>
 </html>

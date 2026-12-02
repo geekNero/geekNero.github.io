@@ -226,6 +226,34 @@ article {
 .math-block { margin: 1.5rem 0; }
 article li + li { margin-top: 0.75rem; }
 
+/* Let the article use the available width beside the contents list. */
+.post-page { max-width: 1480px; }
+.post-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.post-layout article { min-width: 0; }
+.post-layout article > :is(header, h2, h3, h4, p, ul, ol, blockquote, pre, hr, .math-block, .draft-note) {
+  max-width: none;
+}
+.post-layout article > :is(p, ul, ol, blockquote) { overflow-wrap: break-word; }
+.post-layout article > :is(h2, h3, h4) { scroll-margin-top: 2rem; overflow-wrap: break-word; }
+.post-sidebar { min-width: 0; }
+.post-toc { font-size: 0.875rem; line-height: 1.6; color: var(--muted); }
+.post-toc summary { cursor: pointer; padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+.post-toc summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.post-toc ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+.post-toc li { margin: 0; }
+.post-toc a { display: block; padding: 0.5rem 0.75rem; border-left: 1px solid var(--border); color: var(--muted); text-decoration: none; overflow-wrap: break-word; }
+.post-toc a:hover, .post-toc a[aria-current="location"] { color: var(--accent); border-left-color: var(--accent); }
+.post-toc .toc-level-3 a { padding-left: 1.25rem; }
+.post-toc .toc-level-4 a { padding-left: 1.75rem; }
+
+@media (min-width: 1200px) {
+  .post-layout { grid-template-columns: 220px minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); }
+  .post-sidebar { align-self: start; position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto; }
+  .post-toc summary { list-style: none; pointer-events: none; border: 0; padding-top: 0; }
+  .post-toc summary::-webkit-details-marker { display: none; }
+  .post-toc a { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+}
+
 @media (max-width: 540px) {
   body { padding: 1.5rem 1.25rem 4rem; }
   .topbar { margin-bottom: 3.5rem; }
