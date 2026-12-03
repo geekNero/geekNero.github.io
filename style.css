@@ -144,6 +144,13 @@ th { color: var(--muted); font-weight: 500; }
 article img { display: block; max-width: 100%; height: auto; }
 .figure { margin: 2rem 0; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
 .figure figcaption { font-size: 0.875rem; line-height: 1.6; color: var(--muted); margin-top: 0.75rem; }
+.chart-footnote {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  margin: 0 0 2rem;
+}
+.figure + .chart-footnote { margin-top: -1rem; }
 .diagram-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
 .diagram-controls[hidden] { display: none; }
 .diagram-controls button {

@@ -47,7 +47,7 @@
             <li class="toc-level-3"><a href="#query-time">Query Time</a></li>
             <li class="toc-level-3"><a href="#optimisation-1">Optimisation-1</a></li>
             <li class="toc-level-3"><a href="#optimisation-2">Optimisation-2</a></li>
-            <li class="toc-level-3"><a href="#comparison-with-longer-strings">Comparison with longer strings</a></li>
+            <li class="toc-level-3"><a href="#comparison-with-longer-strings">Comparison on longer LCEs</a></li>
             <li class="toc-level-4"><a href="#longer-strings-100000">Text size: 100,000</a></li>
             <li class="toc-level-4"><a href="#longer-strings-500000">Text size: 500,000</a></li>
           </ul>
@@ -119,6 +119,11 @@
 
     <p>I compute the smallest offset that moves all unsafe prefix fingerprints (those with their MSB set) out of $[2^{63}, q)$, then sort the distances of every safe prefix fingerprint to $2^{63}$. Scanning the sorted distances from that initial offset, I search for the smallest shift that keeps all prefix fingerprints outside $[2^{63}, q)$. This determines a valid offset deterministically in $O(m \log m)$ time, where $m$ is the number of blocks.</p>
 
+    <blockquote aria-label="Note">
+      <p><strong>Note</strong></p>
+      <p>In this implementation, I've fixed the modulus $q = 2^{63}+29$, same as the reference implementation.</p>
+    </blockquote>
+
     <h3 id="lce-queries">LCE Queries</h3>
 
     <p>With the in-place fingerprints built, answering an $\text{LCE}(i, j)$ query breaks down into two stages:</p>
@@ -166,11 +171,11 @@
 
     <p>Let me introduce the algorithms mentioned here:</p>
 
-    <p><strong>Ultra naive scan</strong>: Compares characters byte-by-byte to answer LCE queries.</p>
-
-    <p><strong>Naive Scan</strong>: Compares characters sequentially in 16-byte chunks.</p>
-
-    <p><strong>Reference Prezza</strong>: The paper&#x27;s reference implementation of in-place fingerprinting.</p>
+    <ul>
+      <li><strong>Ultra naive scan</strong>: Compares characters byte-by-byte to answer LCE queries.</li>
+      <li><strong>Naive Scan</strong>: Compares characters sequentially in 16-byte chunks.</li>
+      <li><strong>Reference Prezza</strong>: The paper&#x27;s reference implementation of in-place fingerprinting.</li>
+    </ul>
 
     <p>The naive algorithms require no preprocessing, so it&#x27;s natural for them to have near-zero construction time. But my implementation still takes <strong>6.5x</strong> more construction time than the <strong>Reference Prezza</strong> implementation for two main reasons:</p>
 
@@ -213,7 +218,7 @@
     <p>The query latencies above were measured on a 40 KB string across three LCE-length buckets ($\lt 128$, $128\text{–}1024$, and $\gt 1024$), with 5,000 unique queries per bucket. Each unique query was executed 4 times per run, and the results were averaged across 20 runs.</p>
 
     <p>Ultra-Naive Scan starts off very fast for short LCEs, but its latency spikes sharply as match lengths grow. Meanwhile, both fingerprinting implementations scale much more gracefully at higher LCE lengths, as expected.
-    Deferring the excellent performance of the 16-byte scan (Naive Scan) for now, let&#x27;s see why my implementation is <strong>8.7x slower</strong> than Reference Prezza for LCEs $\lt 128$, narrowing to <strong>2.37x slower</strong> for LCEs $\gt 1024$.</p>
+    Deferring the excellent <a href="#comparison-with-longer-strings">performance of the 16-byte scan (Naive Scan)</a> for now, let&#x27;s see why my implementation is <strong>8.7x slower</strong> than Reference Prezza for LCEs $\lt 128$, narrowing to <strong>2.37x slower</strong> for LCEs $\gt 1024$.</p>
 
     <p>Looking at the high baseline cost even on short queries, it felt like my implementation was performing heavy operations per-query that did not scale proportionally with LCE length. So I revisited my LCE query implementation.</p>
 
@@ -336,15 +341,15 @@
 
     <p>...right after we take a quick look at that 16-byte scan (Naive Scan) we parked earlier:</p>
 
-    <h3 id="comparison-with-longer-strings">Comparison with longer strings</h3>
+    <h3 id="comparison-with-longer-strings">Comparison on longer LCEs</h3>
 
     <h4 id="longer-strings-100000">Text size: 100,000</h4>
 
-    <p>Seed: 128 · Text size: 100,000 · Unique queries per group: 7,000</p>
+    <p>Max LCE: 25,941 · Text size: 100,000 · Unique queries per group: 7,000</p>
 
     <figure class="figure query-benchmark">
       <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
-        <div id="query-time-100000-chart" class="chart query-time-chart" data-y-max="4000" role="group" aria-label="Line chart comparing query times for 6 algorithms on a text of size 100,000" aria-describedby="query-time-100000-caption">
+        <div id="query-time-100000-chart" class="chart query-time-chart" data-y-max="3500" role="group" aria-label="Line chart comparing query times for 5 algorithms on a text of size 100,000" aria-describedby="query-time-100000-caption">
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
@@ -360,7 +365,6 @@
             <tr data-algorithm="naive"><th scope="row">Naive Scan</th><td>16.07</td><td>41.68</td><td>333.48</td></tr>
             <tr data-algorithm="ultra_naive"><th scope="row">Ultra naive scan</th><td>23.70</td><td>159.96</td><td>3410.16</td></tr>
             <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>81.69</td><td>340.92</td><td>633.30</td></tr>
-            <tr data-algorithm="inplace_fingerprint_v1"><th scope="row">In-place fingerprinting v1</th><td>730.13</td><td>1121.70</td><td>1462.90</td></tr>
             <tr data-algorithm="inplace_fingerprint_v2"><th scope="row">In-place fingerprinting v2</th><td>400.47</td><td>590.95</td><td>790.26</td></tr>
             <tr data-algorithm="inplace_fingerprint_v3"><th scope="row">v3: Head + tail scan</th><td>231.20</td><td>774.63</td><td>934.61</td></tr>
           </tbody>
@@ -368,13 +372,15 @@
       </details>
     </figure>
 
+    <p class="chart-footnote">In-place fingerprinting v1 is omitted as it adds no new insight here.</p>
+
     <h4 id="longer-strings-500000">Text size: 500,000</h4>
 
-    <p>Seed: 128 · Text size: 500,000 · Unique queries per group: 10,000</p>
+    <p>Max LCE: 128,770 · Text size: 500,000 · Unique queries per group: 10,000</p>
 
     <figure class="figure query-benchmark">
       <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
-        <div id="query-time-500000-chart" class="chart query-time-chart" data-y-max="18000" role="group" aria-label="Line chart comparing query times for 5 algorithms on a text of size 500,000" aria-describedby="query-time-500000-caption">
+        <div id="query-time-500000-chart" class="chart query-time-chart" data-y-max="2000" role="group" aria-label="Line chart comparing query times for 4 algorithms on a text of size 500,000" aria-describedby="query-time-500000-caption">
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
@@ -388,7 +394,6 @@
           </thead>
           <tbody>
             <tr data-algorithm="naive"><th scope="row">Naive Scan</th><td>18.72</td><td>45.43</td><td>1523.54</td></tr>
-            <tr data-algorithm="ultra_naive"><th scope="row">Ultra naive scan</th><td>26.35</td><td>164.25</td><td>16474.32</td></tr>
             <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>83.21</td><td>348.60</td><td>773.56</td></tr>
             <tr data-algorithm="inplace_fingerprint_v2"><th scope="row">In-place fingerprinting v2</th><td>399.31</td><td>600.81</td><td>910.65</td></tr>
             <tr data-algorithm="inplace_fingerprint_v3"><th scope="row">v3: Head + tail scan</th><td>228.22</td><td>779.97</td><td>1040.48</td></tr>
@@ -396,6 +401,9 @@
         </table>
       </details>
     </figure>
+
+    <p class="chart-footnote">Ultra-Naive Scan (peaking at 16,474.32 ns/query) is left out to keep the y-axis readable.</p>
+    <p>Once matches cross into the `1024+` bucket, every fingerprinting variant comfortably leaves the 16-byte Naive Scan behind, showing the benefit of $O(\log \ell)$ fingerprint search over linear scanning.</p>
   </article>
   </div>
 
