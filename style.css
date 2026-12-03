@@ -252,7 +252,12 @@ article li + li { margin-top: 0.75rem; }
 .post-toc a:hover, .post-toc a[aria-current="location"] { color: var(--accent); border-left-color: var(--accent); }
 .post-toc .toc-level-3 a { padding-left: 1.25rem; }
 .post-toc .toc-level-4 a { padding-left: 1.75rem; }
-.post-toc .toc-group > ul { margin: 0 0 0.35rem; }
+.post-toc .toc-group > ul {
+  margin: 0.25rem 0 0.35rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
 .toc-group-heading { display: flex; align-items: center; }
 .toc-group-heading > a { flex: 1; min-width: 0; }
 .toc-toggle {
