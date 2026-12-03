@@ -50,6 +50,13 @@
             <li class="toc-level-3"><a href="#comparison-with-longer-strings">Comparison on longer LCEs</a></li>
             <li class="toc-level-4"><a href="#longer-strings-100000">Text size: 100,000</a></li>
             <li class="toc-level-4"><a href="#longer-strings-500000">Text size: 500,000</a></li>
+            <li class="toc-level-2"><a href="#testing-and-reproducibility">Testing and Reproducibility</a></li>
+            <li class="toc-level-3"><a href="#reference-repository-and-macos-port">The reference repository and macOS port</a></li>
+            <li class="toc-level-3"><a href="#correctness-testing">Correctness testing</a></li>
+            <li class="toc-level-3"><a href="#performance-testing">Performance testing</a></li>
+            <li class="toc-level-3"><a href="#limitations-and-further-work">Limitations and further work</a></li>
+            <li class="toc-level-2"><a href="#conclusion">Conclusion</a></li>
+            <li class="toc-level-2"><a href="#references-and-code">References and Code</a></li>
           </ul>
         </nav>
       </details>
@@ -194,9 +201,10 @@
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
-      <figcaption id="query-time-caption">Query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <figcaption id="query-time-caption">Mean query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
       <details class="chart-data">
         <summary>View data (ns)</summary>
+        <p><strong>Note:</strong> Synthetic, highly repetitive text (six constant-character runs). Queries grouped by LCE length. Mean over 20 runs, with 20,000 queries per group per run.</p>
         <table>
           <caption>Query time by algorithm and LCE length, in nanoseconds</caption>
           <thead>
@@ -262,9 +270,10 @@
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
-      <figcaption id="query-time-v2-caption">Query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <figcaption id="query-time-v2-caption">Mean query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
       <details class="chart-data">
         <summary>View data (ns)</summary>
+        <p><strong>Note:</strong> Synthetic, highly repetitive text (six constant-character runs). Queries grouped by LCE length. Mean over 20 runs, with 20,000 queries per group per run.</p>
         <table>
           <caption>Query time by algorithm and LCE length, in nanoseconds</caption>
           <thead>
@@ -308,9 +317,10 @@
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
-      <figcaption id="query-time-scan-caption">Query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <figcaption id="query-time-scan-caption">Mean query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
       <details class="chart-data">
         <summary>View data (ns)</summary>
+        <p><strong>Note:</strong> Synthetic, highly repetitive text (six constant-character runs). Queries grouped by LCE length. Mean over 20 runs, with 20,000 queries per group per run.</p>
         <table>
           <caption>Query time by algorithm and LCE length, in nanoseconds</caption>
           <thead>
@@ -353,9 +363,10 @@
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
-      <figcaption id="query-time-100000-caption">Query time for text size 100,000, by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <figcaption id="query-time-100000-caption">Mean query time for text size 100,000, by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
       <details class="chart-data">
         <summary>View data (ns)</summary>
+        <p><strong>Note:</strong> Synthetic, highly repetitive text (six constant-character runs). Queries grouped by LCE length. Mean over 20 runs, with 20,000 queries per group per run.</p>
         <table>
           <caption>Query time by algorithm and LCE length for text size 100,000, in nanoseconds</caption>
           <thead>
@@ -384,9 +395,10 @@
           <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
         </div>
       </div>
-      <figcaption id="query-time-500000-caption">Query time for text size 500,000, by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <figcaption id="query-time-500000-caption">Mean query time for text size 500,000, by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
       <details class="chart-data">
         <summary>View data (ns)</summary>
+        <p><strong>Note:</strong> Synthetic, highly repetitive text (six constant-character runs). Queries grouped by LCE length. Mean over 20 runs, with 20,000 queries per group per run.</p>
         <table>
           <caption>Query time by algorithm and LCE length for text size 500,000, in nanoseconds</caption>
           <thead>
@@ -404,6 +416,78 @@
 
     <p class="chart-footnote">Ultra-Naive Scan (peaking at 16,474.32 ns/query) is left out to keep the y-axis readable.</p>
     <p>Once matches cross into the `1024+` bucket, every fingerprinting variant comfortably leaves the 16-byte Naive Scan behind, showing the benefit of $O(\log \ell)$ fingerprint search over linear scanning.</p>
+    <h2 id="testing-and-reproducibility">Testing and Reproducibility</h2>
+
+    <h3 id="reference-repository-and-macos-port">The reference repository and macOS port</h3>
+
+    <p>For testing and benchmarking, I used <a href="https://github.com/herlez/lce-test">herlez/lce-test</a>, the repository accompanying the paper <em>Practical Performance of Space Efficient Data Structures for Longest Common Extensions</em>.</p>
+
+    <p>Since the original repository depends on libraries that were difficult to set up on macOS, I used a smaller native port containing the byte-wise scanner, 16-byte scanner, and Prezza's in-place fingerprinting implementation. I integrated my implementation into the same benchmark.</p>
+
+    <p>The port replaces some dependencies and makes changes to the build system, memory handling, and timing infrastructure. It also includes a few correctness fixes identified through sanitizer testing. I reviewed these changes and tested the resulting benchmark, although I did not independently examine every part of the port.</p>
+
+    <p>The <a href="https://github.com/geekNero/lce-test/blob/macos-minimal/macos-port/README.md">repository README</a> documents the changes, build instructions, and reproduction steps.</p>
+
+    <h3 id="correctness-testing">Correctness testing</h3>
+
+    <p>I wrote an independent byte-by-byte LCE function to check the answers returned by my implementation.</p>
+
+    <p>The tests cover small binary strings, random inputs, repetitive strings, and long matching substrings. They also include null bytes, high-valued bytes, word boundaries, and queries near the end of the text.</p>
+
+    <p>The test suite uses AddressSanitizer and UndefinedBehaviorSanitizer. It also checks whether the encoded representation can recover the original characters.</p>
+
+    <p>The benchmark has a separate correctness-checking mode. This compares query results against the byte-wise scanner without including these checks in the measured query time.</p>
+
+    <p>These tests help identify implementation errors. They do not constitute a mathematical proof of correctness, and fingerprint collisions remain possible.</p>
+
+    <p>See the <a href="https://github.com/geekNero/lce-test/blob/macos-minimal/macos-port/bench_time.cpp">correctness test suite</a> and <a href="https://github.com/geekNero/lce-test/blob/macos-minimal/macos-port/README.md#build-and-test">instructions for running it</a> for details.</p>
+
+    <h3 id="performance-testing">Performance testing</h3>
+
+    <p>I used synthetic texts of 40,000, 100,000, and 500,000 bytes. The texts contain repeated runs of characters, allowing me to generate queries with controlled LCE lengths.</p>
+
+    <p>I divided the queries into three groups:</p>
+    <ul>
+      <li><strong>Short:</strong> LCE lengths from 0 to 127.</li>
+      <li><strong>Medium:</strong> LCE lengths from 128 to 1023.</li>
+      <li><strong>Long:</strong> LCE lengths of 1024 or more.</li>
+    </ul>
+
+    <p>All algorithms were tested on the same text and query pairs. Each configuration was measured over 20 runs.</p>
+
+    <p>The benchmark measures construction time and query time separately. Correctness checking and operation counters were disabled during the final timing runs.</p>
+
+    <p>The benchmark executes 20,000 queries per group in each run. When fewer query pairs are stored, it repeats them. These measurements therefore include the effects of query reuse.</p>
+
+    <p>I report the average query time in nanoseconds per query. The complete results, test-data generator, and reproduction commands are available in the <a href="https://github.com/geekNero/lce-test/blob/macos-minimal/macos-port/results/runs.md">benchmark results</a>.</p>
+
+    <h3 id="limitations-and-further-work">Limitations and further work</h3>
+
+    <p>These experiments were performed on one Apple Silicon machine using synthetic, highly repetitive texts. The results may differ for other inputs and hardware.</p>
+
+    <p>The port does not measure the total memory used by each data structure. I therefore haven't made an experimental comparison of their memory consumption.</p>
+
+    <p>My implementation also remains slower than reference Prezza on the tested workloads. I haven't isolated the exact cause. Block reconstruction, modular arithmetic, and the direct scanning strategy are possible areas for further investigation.</p>
+
+    <p>Another interesting direction would be to test different scanning thresholds instead of using a fixed length of 128 characters.</p>
+
+    <h2 id="conclusion">Conclusion</h2>
+
+    <p>Reusing the previously computed prefix information was the most effective optimization I tried. It consistently reduced query time across the tested workloads.</p>
+
+    <p>Direct scanning produced a different result. It substantially improved short LCE queries, but introduced additional overhead for longer ones. Extending the scan to the final refinement stage provided little further benefit.</p>
+
+    <p>There is still room to improve the implementation. But these experiments helped me understand where the algorithm spends its work, and how an optimization can help one workload while hurting another.</p>
+
+    <h2 id="references-and-code">References and Code</h2>
+
+    <ul>
+      <li><a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39">Practical Performance of Space Efficient Data Structures for Longest Common Extensions</a> — Dinklage et al., ESA 2020.</li>
+      <li><a href="https://arxiv.org/abs/1607.06660">Fast Longest Common Extensions in Small Space</a> — Policriti and Prezza.</li>
+      <li><a href="https://github.com/herlez/lce-test">Original lce-test repository</a>.</li>
+      <li><a href="https://github.com/geekNero/lce-test">My implementation and native macOS port</a>.</li>
+      <li><a href="https://github.com/geekNero/lce-test/blob/macos-minimal/macos-port/README.md">Tests, benchmark results, and reproduction instructions</a>.</li>
+    </ul>
   </article>
   </div>
 
