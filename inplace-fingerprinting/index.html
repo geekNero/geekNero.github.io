@@ -84,9 +84,10 @@
     </aside>
   <article>
     <header>
-      <h1>In-Place Fingerprinting for Space-Efficient LCE</h1>
+      <h1>LCE on a Budget: Surviving the RAM Shortage</h1>
+      <p class="post-abstract">An independent implementation of in-place fingerprinting for LCE queries. Exploring optimizations that reduced query latency by ~46%, their trade-offs, and comparisons with existing implementations.</p>
       <div class="meta">
-        December 2026 &middot; <a href="https://github.com/geekNero">code repository</a>
+        December 2026 &middot; <a href="https://github.com/geekNero/lce-test">code repository</a>
       </div>
     </header>
 
@@ -186,6 +187,8 @@
     <p>Now that we have a working implementation, let&#x27;s take a look at how it compares with the implementations provided in <a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2020.39"><em>Practical Performance of Space Efficient Data Structures for Longest Common Extensions</em></a>.</p>
 
     <h2 id="benchmark-optimisations">Benchmark &amp; Optimisations</h2>
+
+    <p>All benchmarks use synthetic, highly repetitive texts. The experimental setup is described in the <a href="#performance-testing">Performance Testing</a> section.</p>
 
     <h3 id="construction-time">Construction Time</h3>
 

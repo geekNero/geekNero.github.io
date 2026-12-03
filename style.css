@@ -133,6 +133,7 @@ article h4 {
   margin: 2.25rem 0 0.75rem;
 }
 article h2 + h3, article h3 + h4 { margin-top: 1.5rem; }
+.post-abstract { font-size: 0.9375rem; line-height: 1.7; color: var(--muted); margin: 0 0 1.25rem; }
 .meta { display: flex; flex-wrap: wrap; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
 .meta a { color: inherit; }
 code { font-family: var(--font-mono); font-size: 0.875em; background: var(--surface); border: 1px solid var(--border); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
