@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 550" width="1000" height="550">
+  <defs>
+    <style>
+:root{--xor-0:#059669;--xor-1:#0f172a;--xor-2:#1e293b;--xor-3:#2563eb;--xor-4:#475569;--xor-5:#4f46e5;--xor-6:#64748b;--xor-7:#94a3b8;--xor-8:#b91c1c;--xor-9:#bbf7d0;--xor-10:#cbd5e1;--xor-11:#dc2626;--xor-12:#e2e8f0;--xor-13:#ef4444;--xor-14:#f0fdf4;--xor-15:#f1f5f9;--xor-16:#f8fafc;--xor-17:#fca5a5;--xor-18:#fee2e2;--xor-19:#fef2f2;--xor-20:#ffffff;}
+@media(prefers-color-scheme:dark){:root{--xor-0:#83c6a5;--xor-1:#e7e6e0;--xor-2:#e7e6e0;--xor-3:#91bafa;--xor-4:#b5bdb8;--xor-5:#b4a6fa;--xor-6:#a0a59f;--xor-7:#8c9890;--xor-8:#f2aaa5;--xor-9:#4c6e57;--xor-10:#525d56;--xor-11:#f2aaa5;--xor-12:#48514b;--xor-13:#ee9692;--xor-14:#24372c;--xor-15:#262a28;--xor-16:#222725;--xor-17:#8b5554;--xor-18:#442a2a;--xor-19:#3a2626;--xor-20:#1d1f1e;}}
+
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: var(--xor-1); text-anchor: middle; }
+      .subtitle { font-size: 13.5px; fill: var(--xor-4); text-anchor: middle; }
+      .row-lbl { font-size: 13.5px; font-weight: 700; fill: var(--xor-2); }
+      .row-sub { font-size: 10.5px; fill: var(--xor-6); font-weight: 500; }
+      .col-title { font-size: 12.5px; font-weight: 700; fill: var(--xor-2); text-anchor: middle; }
+      .col-sub { font-size: 10.5px; fill: var(--xor-6); text-anchor: middle; font-weight: 500; }
+      
+      .box-frame { fill: var(--xor-20); stroke: var(--xor-12); stroke-width: 1.5; }
+      .cell-match { fill: var(--xor-14); stroke: var(--xor-9); stroke-width: 1; }
+      .cell-mismatch { fill: var(--xor-19); stroke: var(--xor-17); stroke-width: 1.2; }
+      .cell-neutral { fill: var(--xor-20); stroke: var(--xor-12); stroke-width: 1; }
+      .cell-xor-neutral { fill: var(--xor-16); stroke: var(--xor-12); stroke-width: 1; }
+      
+      .bit-txt { font-size: 14.5px; font-weight: 500; text-anchor: middle; fill: var(--xor-1); letter-spacing: 0.5px; }
+      .bit-mismatch { fill: var(--xor-8); font-weight: 700; }
+      .bit-xor-zero { fill: var(--xor-7); font-weight: 400; }
+      .bit-xor-mismatch { fill: var(--xor-11); font-weight: 800; }
+      
+      .op-circle { fill: var(--xor-15); stroke: var(--xor-10); stroke-width: 1; }
+      .op-txt { font-size: 14px; font-weight: 700; fill: var(--xor-4); text-anchor: middle; }
+      
+      .brace { fill: none; stroke: var(--xor-0); stroke-dasharray: none; stroke-width: 1.5; }
+      .anno-green { font-size: 12.5px; font-weight: 700; fill: var(--xor-0); text-anchor: middle; }
+      .anno-red { font-size: 12px; font-weight: 700; fill: var(--xor-8); text-anchor: middle; }
+    </style>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--xor-8)" />
+    </marker>
+  </defs>
+
+  
+  <rect x="1" y="1" width="998" height="548" rx="14" fill="var(--xor-20)" stroke="var(--xor-12)" stroke-width="2" />
+
+  
+  <text x="500" y="44" class="sans title">A ⊕ B (Bitwise XOR) Match Index</text>
+  <text x="500" y="66" class="sans subtitle">64-bit arrays compared as rows to find exact character match length</text>
+
+  
+  <g class="sans" transform="translate(195, 0)">
+    <g transform="translate(43, 0)"><text x="0" y="103" class="col-title">Byte 0 (D)</text><text x="0" y="117" class="col-sub">bits 0–7</text></g>
+    <g transform="translate(133, 0)"><text x="0" y="103" class="col-title">Byte 1 (A)</text><text x="0" y="117" class="col-sub">bits 8–15</text></g>
+    <g transform="translate(223, 0)"><text x="0" y="103" class="col-title">Byte 2 (T)</text><text x="0" y="117" class="col-sub">bits 16–23</text></g>
+    <g transform="translate(318, 0)"><text x="0" y="103" class="col-title" fill="var(--xor-8)">Byte 3 (A vs E)</text><text x="0" y="117" class="col-sub" fill="var(--xor-11)" font-weight="600">FIRST MISMATCH</text></g>
+    <g transform="translate(413, 0)"><text x="0" y="103" class="col-title">Byte 4 </text><text x="0" y="117" class="col-sub">bits 32–39</text></g>
+    <g transform="translate(503, 0)"><text x="0" y="103" class="col-title">Byte 5 </text><text x="0" y="117" class="col-sub">bits 40–47</text></g>
+    <g transform="translate(593, 0)"><text x="0" y="103" class="col-title">Byte 6 </text><text x="0" y="117" class="col-sub">bits 48–55</text></g>
+    <g transform="translate(683, 0)"><text x="0" y="103" class="col-title">Byte 7 </text><text x="0" y="117" class="col-sub">bits 56–63</text></g>
+  </g>
+
+  
+  <rect x="473" y="130" width="85" height="190" fill="var(--xor-19)" stroke="var(--xor-18)" stroke-width="1.5" />
+
+  
+  
+  <g transform="translate(0, 134)">
+    <text x="40" y="22" class="sans row-lbl">Word A</text>
+    <text x="40" y="38" class="mono row-sub" fill="var(--xor-3)">"DATABASE"</text>
+    
+    <g transform="translate(195, 0)" class="mono">
+      <rect x="0" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="43" y="26" class="bit-txt">01000100</text>
+      <rect x="90" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="133" y="26" class="bit-txt">01000001</text>
+      <rect x="180" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="223" y="26" class="bit-txt">01010100</text>
+      <rect x="278" y="0" width="75" height="42" rx="4" class="cell-mismatch" /><text x="315.5" y="26" class="bit-txt bit-mismatch">01000001</text> 
+      <rect x="370" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="413" y="26" class="bit-txt">01000010</text>
+      <rect x="460" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="503" y="26" class="bit-txt">01000001</text>
+      <rect x="550" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="593" y="26" class="bit-txt">01010011</text>
+      <rect x="640" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="683" y="26" class="bit-txt">01000101</text>
+    </g>
+  </g>
+
+  
+  <g transform="translate(145, 186)">
+    <circle cx="12" cy="12" r="10" class="op-circle" />
+    <text x="12" y="16" class="sans op-txt">⊕</text>
+  </g>
+
+  
+  <g transform="translate(0, 204)">
+    <text x="40" y="22" class="sans row-lbl">Word B</text>
+    <text x="40" y="38" class="mono row-sub" fill="var(--xor-5)">"DATELINE"</text>
+    
+    <g transform="translate(195, 0)" class="mono">
+      <rect x="0" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="43" y="26" class="bit-txt">01000100</text>
+      <rect x="90" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="133" y="26" class="bit-txt">01000001</text>
+      <rect x="180" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="223" y="26" class="bit-txt">01010100</text>
+      <rect x="278" y="0" width="75" height="42" rx="4" class="cell-mismatch" /><text x="315.5" y="26" class="bit-txt bit-mismatch">01000101</text> 
+      <rect x="370" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="413" y="26" class="bit-txt">01001100</text>
+      <rect x="460" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="503" y="26" class="bit-txt">01001001</text>
+      <rect x="550" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="593" y="26" class="bit-txt">01001110</text>
+      <rect x="640" y="0" width="86" height="42" rx="4" class="cell-neutral" /><text x="683" y="26" class="bit-txt">01000101</text>
+    </g>
+  </g>
+
+  
+  <g transform="translate(145, 255)">
+    <circle cx="12" cy="12" r="10" class="op-circle" />
+    <text x="12" y="16" class="sans op-txt" font-weight="900">=</text>
+  </g>
+
+  
+  <g transform="translate(0, 274)">
+    <text x="40" y="20" class="sans row-lbl" fill="var(--xor-1)">XOR Result</text>
+    <text x="40" y="34" class="mono row-sub" fill="var(--xor-11)">A ⊕ B</text>
+    
+    <g transform="translate(195, 0)" class="mono">
+      <rect x="0" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="43" y="26" class="bit-txt bit-xor-zero">00000000</text>
+      <rect x="90" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="133" y="26" class="bit-txt bit-xor-zero">00000000</text>
+      <rect x="180" y="0" width="86" height="42" rx="4" class="cell-match" /><text x="223" y="26" class="bit-txt bit-xor-zero">00000000</text>
+      
+      
+      <rect x="278" y="0" width="75" height="42" rx="4" class="cell-mismatch" />
+      <text x="315.5" y="26" class="bit-txt bit-xor-zero">
+        00000<tspan class="bit-xor-mismatch" fill="var(--xor-13)" font-weight="900">1</tspan>00
+      </text>
+      
+      <rect x="370" y="0" width="86" height="42" rx="4" class="cell-xor-neutral" /><text x="413" y="26" class="bit-txt bit-xor-zero">00001110</text>
+      <rect x="460" y="0" width="86" height="42" rx="4" class="cell-xor-neutral" /><text x="503" y="26" class="bit-txt bit-xor-zero">00001000</text>
+      <rect x="550" y="0" width="86" height="42" rx="4" class="cell-xor-neutral" /><text x="593" y="26" class="bit-txt bit-xor-zero">00011101</text>
+      <rect x="640" y="0" width="86" height="42" rx="4" class="cell-xor-neutral" /><text x="683" y="26" class="bit-txt bit-xor-zero">00000000</text>
+    </g>
+  </g>
+
+  
+  
+  <path d="M 195,332 L 195,342 L 328,342 L 328,346 L 328,342 L 461,342 L 461,332" class="brace" />
+  <text x="328" y="364" class="sans anno-green">First 3 Bytes ('D','A','T')</text>
+
+  
+  <path d="M 515.5,432 L 515.5,334" fill="none" stroke="var(--xor-8)" stroke-width="1.5" marker-end="url(#arrow-red)" />
+  <text x="515.5" y="453" class="sans anno-red">First Set Mismatch Bit (Index 29)</text>
+  <text x="515.5" y="471" class="sans anno-red" font-size="11px" font-weight="500" fill="var(--xor-11)">29 / 8 = 3 matching Characters</text>
+</svg>
+
+

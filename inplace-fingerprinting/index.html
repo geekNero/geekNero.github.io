@@ -46,7 +46,10 @@
             <li class="toc-level-3"><a href="#construction-time">Construction Time</a></li>
             <li class="toc-level-3"><a href="#query-time">Query Time</a></li>
             <li class="toc-level-3"><a href="#optimisation-1">Optimisation-1</a></li>
-            <li class="toc-level-2"><a href="#results-2">Results 2:</a></li>
+            <li class="toc-level-3"><a href="#optimisation-2">Optimisation-2</a></li>
+            <li class="toc-level-3"><a href="#comparison-with-longer-strings">Comparison with longer strings</a></li>
+            <li class="toc-level-4"><a href="#longer-strings-100000">Text size: 100,000</a></li>
+            <li class="toc-level-4"><a href="#longer-strings-500000">Text size: 500,000</a></li>
           </ul>
         </nav>
       </details>
@@ -234,9 +237,8 @@
 
     <p>Using this form, we can precompute $(P(a) - P(c)) \bmod q$ once at the start of the LCE query. This saves 2 modular multiplications each for $P(a)$ and $P(c)$, and one modular multiplication by $\sigma^{d}$, cutting the per-step cost from <strong>10 down to 5 modular multiplications</strong> in the general case.</p>
 
-    <p>That hoists both $P(a)$ and $P(c)$ out of the search loop and factors out $\sigma^d$, cutting the per-step cost from <strong>10 down to 5 modular multiplications</strong> in the general case.</p>
+    <p>Let this be the v2 version of our algorithm, and then compare v1 and v2 implementations.</p>
 
-    <p>Let this be the v2 version of our algorithm and look into comparisons between v1 and v2:</p>
     <div class="comparison-table" role="region" tabindex="0" aria-label="Version 1 and version 2 comparison">
     <table>
     <caption>Modular multiplication totals across measured runs; latency per query. Percentages show the reduction from v1.</caption>
@@ -247,10 +249,7 @@
     </table>
     </div>
 
-
-    <h2 id="results-2">Results 2:</h2>
-
-    <p>Time comparison:</p>
+    <p>The comparison with the reference algorithms:</p>
 
     <figure class="figure query-benchmark">
       <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
@@ -277,17 +276,126 @@
       </details>
     </figure>
 
-    <figure class="draft-image" aria-label="Image placeholder">
-      <span class="draft-label">Image placeholder</span>
-      <figcaption>Screenshot 2026-12-01 at 8.58.17 PM.png</figcaption>
+    <p>The numbers confirm the theory.  Across all three LCE buckets, modular multiplications were cut by <strong>46.0%–48.3%</strong> and query latency reduced by almost the exact same margin (<strong>46.0%–47.9%</strong>). That near 1-to-1 drop shows that modular arithmetic is the dominant bottleneck in each query.</p>
+
+    <p>On the full comparison chart, <code>v2</code> now comfortably outperforms Ultra-Naive Scan on long matches (<code>1024+</code>) and narrows the gap with Reference Prezza from <strong>2.37x</strong> down to <strong>1.28x</strong>. On short queries (<code>0–127</code>) though,  <code>v2</code> (<code>395.12 ns</code>) is still <strong>4.65x slower</strong> than Reference Prezza, which indicates a fundamental difference in how the two implementations handle short LCE lengths.</p>
+
+    <h3 id="optimisation-2">Optimisation-2</h3>
+
+    <p>And there is, Reference Prezza takes a template parameter <code>t_naive_scan</code> (defaulting to <code>128</code>) that specifies how many bytes the implementation compares directly before falling back to hash-based comparisons. For shorter LCEs, sequential memory access and fewer modular multiplications outperform fingerprint-based search (also backed by the naive and ultra-naive implementations).</p>
+
+    <p>To test this in my implementation, I modified <code>v2</code> to compare the first 128 bytes directly before entering exponential search. I also updated the binary refinement stage to stop once the remaining window shrinks below 128 bytes and scan the rest directly.</p>
+
+    <p>Since our text is encoded as fingerprints, we cannot directly compare it byte-by-byte. Instead we reconstruct the underlying 64-bit packed words and take their bitwise XOR, and call <code>std::countl_zero</code> to count the leading matching bits in a single instruction. Dividing that count by the bits per character (8 for bytes) gives the exact character match length within that word.</p>
+
+    <figure class="figure">
+      <a href="./xor_matching.svg" aria-label="View the XOR matching diagram at full size">
+        <img src="./xor_matching.svg" width="1000" height="550" loading="lazy" decoding="async"
+          alt="Bitwise XOR of the packed words DATABASE and DATELINE identifies the first differing byte after the three matching characters DAT." />
+      </a>
     </figure>
 
-    <p>Both the modular multiplication calls and time taken per query have gone down by 45% on average!</p>
+    <p>As before, though, queries rarely land on block boundaries. Extracting an aligned 64-bit word means reconstructing and combining two adjacent blocks, which might reduce the gains from direct scanning. Only one way to find out.</p>
 
-    <aside class="draft-note" aria-label="Draft note">
-      <span class="draft-label">Draft note</span>
-      <p>Insert comparison with rest of the algorithms</p>
-    </aside>
+    <figure class="figure query-benchmark">
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
+        <div id="query-time-scan-chart" class="chart query-time-chart" data-y-max="1500" role="group" aria-label="Line chart comparing Reference Prezza and in-place fingerprinting v2, v3, and v4" aria-describedby="query-time-scan-caption">
+          <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
+        </div>
+      </div>
+      <figcaption id="query-time-scan-caption">Query time by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <details class="chart-data">
+        <summary>View data (ns)</summary>
+        <table>
+          <caption>Query time by algorithm and LCE length, in nanoseconds</caption>
+          <thead>
+            <tr><th scope="col">Algorithm</th><th scope="col">0–127</th><th scope="col">128–1023</th><th scope="col">1024+</th></tr>
+          </thead>
+          <tbody>
+            <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>85.19</td><td>342.99</td><td>567.90</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v1"><th scope="row">In-place fingerprinting v1</th><td>737.25</td><td>1121.78</td><td>1343.85</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v2"><th scope="row">In-place fingerprinting v2</th><td>395.12</td><td>584.26</td><td>725.68</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v3"><th scope="row">v3: Head + tail scan</th><td>226.49</td><td>768.97</td><td>862.65</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </figure>
+
+    <p>A <code>v4</code> variant that directly scans only the initial 128 bytes performed almost identically to <code>v3</code> and is omitted here.</p>
+
+    <div class="comparison-table" role="region" tabindex="0" aria-label="Version 3 latency changes and comparison with Reference Prezza">
+    <table>
+    <thead><tr><th scope="col">LCE Bucket</th><th scope="col">v3 vs v2 (Δ)</th><th scope="col">v2 vs. Prezza</th><th scope="col">v3 vs. Prezza</th></tr></thead>
+    <tbody><tr><th scope="row"><code>0–127</code></th><td><code>-168.6 ns</code><br></td><td>4.64x slower</td><td><strong>2.66x slower</strong></td></tr><tr><th scope="row"><code>128–1023</code></th><td><code>+184.7 ns</code></td><td>1.70x slower</td><td><strong>2.24x slower</strong></td></tr><tr><th scope="row"><code>1024+</code></th><td><code>+137.0 ns</code></td><td>1.28x slower</td><td><strong>1.52x slower</strong></td></tr></tbody>
+    </table>
+    </div>
+
+    <p>Well, well—we have ourselves a trade-off. On short queries (<code>0–127</code>), <code>v3</code> cuts latency by <strong>42.7%</strong> over <code>v2</code>, but adds <code>137.0–184.7 ns/query</code> of overhead on longer queries. Even with that speedup, we are still nowhere close to Reference Prezza&#x27;s <code>85.19 ns/query</code>. Notably, exponential search doesn&#x27;t even kick in for <code>v3</code> on the <code>0–127</code> bucket, which means the entire <code>226.49 ns/query</code> is purely the cost of the 128-byte scan.</p>
+
+    <p>Clearly, the sequential 128-byte scan can use some help. Especially in the block-reconstruction department, for instance, reusing already-reconstructed blocks across adjacent word comparisons. And the mathematical operations could also be better implemented for performance. For now, though, it&#x27;s time to hit <code>:q</code> and warm up the <code>w a s d</code> keys.</p>
+
+    <p>...right after we take a quick look at that 16-byte scan (Naive Scan) we parked earlier:</p>
+
+    <h3 id="comparison-with-longer-strings">Comparison with longer strings</h3>
+
+    <h4 id="longer-strings-100000">Text size: 100,000</h4>
+
+    <p>Seed: 128 · Text size: 100,000 · Unique queries per group: 7,000</p>
+
+    <figure class="figure query-benchmark">
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
+        <div id="query-time-100000-chart" class="chart query-time-chart" data-y-max="4000" role="group" aria-label="Line chart comparing query times for 6 algorithms on a text of size 100,000" aria-describedby="query-time-100000-caption">
+          <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
+        </div>
+      </div>
+      <figcaption id="query-time-100000-caption">Query time for text size 100,000, by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <details class="chart-data">
+        <summary>View data (ns)</summary>
+        <table>
+          <caption>Query time by algorithm and LCE length for text size 100,000, in nanoseconds</caption>
+          <thead>
+            <tr><th scope="col">Algorithm</th><th scope="col">0–127</th><th scope="col">128–1023</th><th scope="col">1024+</th></tr>
+          </thead>
+          <tbody>
+            <tr data-algorithm="naive"><th scope="row">Naive Scan</th><td>16.07</td><td>41.68</td><td>333.48</td></tr>
+            <tr data-algorithm="ultra_naive"><th scope="row">Ultra naive scan</th><td>23.70</td><td>159.96</td><td>3410.16</td></tr>
+            <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>81.69</td><td>340.92</td><td>633.30</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v1"><th scope="row">In-place fingerprinting v1</th><td>730.13</td><td>1121.70</td><td>1462.90</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v2"><th scope="row">In-place fingerprinting v2</th><td>400.47</td><td>590.95</td><td>790.26</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v3"><th scope="row">v3: Head + tail scan</th><td>231.20</td><td>774.63</td><td>934.61</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </figure>
+
+    <h4 id="longer-strings-500000">Text size: 500,000</h4>
+
+    <p>Seed: 128 · Text size: 500,000 · Unique queries per group: 10,000</p>
+
+    <figure class="figure query-benchmark">
+      <div class="chart-scroll" tabindex="0" role="region" aria-label="Query-time chart; scroll horizontally on small screens">
+        <div id="query-time-500000-chart" class="chart query-time-chart" data-y-max="18000" role="group" aria-label="Line chart comparing query times for 5 algorithms on a text of size 500,000" aria-describedby="query-time-500000-caption">
+          <p class="chart-status">Loading interactive chart. Exact timings are available in the data table below.</p>
+        </div>
+      </div>
+      <figcaption id="query-time-500000-caption">Query time for text size 500,000, by LCE length, in nanoseconds. Lower is better. Hover over a point for its exact value; click a legend item to hide or show an algorithm.</figcaption>
+      <details class="chart-data">
+        <summary>View data (ns)</summary>
+        <table>
+          <caption>Query time by algorithm and LCE length for text size 500,000, in nanoseconds</caption>
+          <thead>
+            <tr><th scope="col">Algorithm</th><th scope="col">0–127</th><th scope="col">128–1023</th><th scope="col">1024+</th></tr>
+          </thead>
+          <tbody>
+            <tr data-algorithm="naive"><th scope="row">Naive Scan</th><td>18.72</td><td>45.43</td><td>1523.54</td></tr>
+            <tr data-algorithm="ultra_naive"><th scope="row">Ultra naive scan</th><td>26.35</td><td>164.25</td><td>16474.32</td></tr>
+            <tr data-algorithm="prezza"><th scope="row">Reference Prezza</th><td>83.21</td><td>348.60</td><td>773.56</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v2"><th scope="row">In-place fingerprinting v2</th><td>399.31</td><td>600.81</td><td>910.65</td></tr>
+            <tr data-algorithm="inplace_fingerprint_v3"><th scope="row">v3: Head + tail scan</th><td>228.22</td><td>779.97</td><td>1040.48</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </figure>
   </article>
   </div>
 
