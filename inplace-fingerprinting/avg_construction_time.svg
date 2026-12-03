@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="392" viewBox="0 0 1100 392" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="428" viewBox="0 0 1100 428" role="img" aria-labelledby="title desc">
 <title id="title">Average construction time by algorithm</title>
 <desc id="desc">Horizontal bar chart comparing average construction time in milliseconds across four algorithms over 20 runs on a 40,000-byte input (native/build/perforamnce128/text.bin): naive 0.0001 ms, ultra_naive 0.0001 ms, prezza 0.0430 ms, and inplace_fingerprint_v1 0.2764 ms.</desc>
 <style>
@@ -42,7 +42,7 @@ text { font-family: Helvetica, Arial, sans-serif; fill: var(--text); }
 .axis { stroke: var(--axis); stroke-width: 1.5; }
 </style>
 
-<rect width="1100" height="392" rx="16" fill="var(--background)" />
+<rect width="1100" height="428" rx="16" fill="var(--background)" />
 
 
 <text x="30" y="39" font-size="21" font-weight="600">Average construction time</text>
@@ -90,4 +90,5 @@ text { font-family: Helvetica, Arial, sans-serif; fill: var(--text); }
 <text x="850" y="344" text-anchor="middle" class="mono tick">0.25</text>
 <text x="970" y="344" text-anchor="middle" class="mono tick">0.30</text>
 <text x="610" y="370" text-anchor="middle" class="small">Average construction time (ms)</text>
+<text x="30" y="408" class="small">Synthetic text with six constant-character runs. Construction time averaged over 20 runs.</text>
 </svg>
