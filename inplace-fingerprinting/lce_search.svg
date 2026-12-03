@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="588" viewBox="0 0 1100 588" role="img" aria-labelledby="title desc">
+<title id="title">Answering an LCE(i, j) query with exponential and binary search</title>
+<desc id="desc">Two substrings starting at positions i (fingerprin) and j (fingertips) share a 6-character prefix before differing at offset 6. Stage 1 performs exponential search with fingerprint comparisons of lengths 1, 2, 4 (all matching) and 8 (mismatching), establishing bounds lo = 4 and hi = 8. Stage 2 performs binary search in [4, 8), testing midpoint 6 (match) and midpoint 7 (mismatch), converging on LCE(i, j) = 6.</desc>
+<style>
+/* When embedded as an image, this follows the parent page's color-scheme. */
+:root {
+  --text: #233542;
+  --muted: #697b87;
+  --index: #607584;
+  --arrow: #a7b5bf;
+  --background: #ffffff;
+  --block: #f5f7f9;
+  --block-border: #d6dfe6;
+  --divider: #dfe6eb;
+  --word: #eef4fc;
+  --word-border: #ccdaec;
+  --word-text: #2a5580;
+  --hash: #eaf5ef;
+  --hash-border: #bfdccc;
+  --hash-text: #17664b;
+  --mismatch: #fdf0ef;
+  --mismatch-border: #e8c2be;
+  --mismatch-text: #a33a30;
+  --progress: #4d9676;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e7e6e0;
+    --muted: #a0a59f;
+    --index: #aeb8bc;
+    --arrow: #7b8582;
+    --background: #1d1f1e;
+    --block: #262a28;
+    --block-border: #48514b;
+    --divider: #3d453f;
+    --word: #222e3a;
+    --word-border: #455c73;
+    --word-text: #a9cbe8;
+    --hash: #24372c;
+    --hash-border: #4c6e57;
+    --hash-text: #b5dfbf;
+    --mismatch: #3a2626;
+    --mismatch-border: #734848;
+    --mismatch-text: #f0b2ac;
+    --progress: #91c6a5;
+  }
+}
+text { font-family: Helvetica, Arial, sans-serif; fill: var(--text); }
+.mono { font-family: Menlo, Consolas, monospace; }
+.label { font-size: 17px; font-weight: 600; }
+.small { font-size: 13px; fill: var(--muted); }
+.index { font-size: 13px; fill: var(--index); }
+.char { font-size: 20px; }
+.bar-label { font-size: 14px; font-weight: 600; }
+.status { font-size: 13px; font-weight: 600; }
+.match-text { fill: var(--hash-text); }
+.mismatch-text { fill: var(--mismatch-text); }
+.word-text { fill: var(--word-text); }
+.guide { fill: none; stroke: var(--divider); stroke-width: 1; stroke-dasharray: 3 4; }
+.bound-line { fill: none; stroke: var(--word-border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+</style>
+
+<rect width="1100" height="588" rx="16" fill="var(--background)" />
+
+
+<text x="30" y="39" font-size="21" font-weight="600">Answering an LCE(i, j) query</text>
+<text x="1070" y="39" text-anchor="end" class="small">Two stages · substring fingerprint comparisons</text>
+
+
+<text x="30" y="107" class="label">Text at i</text>
+<text x="30" y="125" class="mono small">T[i ..]</text>
+<text x="30" y="157" class="label">Text at j</text>
+<text x="30" y="175" class="mono small">T[j ..]</text>
+
+
+<text x="280" y="78" text-anchor="middle" class="mono index">+0</text>
+<text x="340" y="78" text-anchor="middle" class="mono index">+1</text>
+<text x="400" y="78" text-anchor="middle" class="mono index">+2</text>
+<text x="460" y="78" text-anchor="middle" class="mono index">+3</text>
+<text x="520" y="78" text-anchor="middle" class="mono index">+4</text>
+<text x="580" y="78" text-anchor="middle" class="mono index">+5</text>
+<text x="640" y="78" text-anchor="middle" class="mono index">+6</text>
+<text x="700" y="78" text-anchor="middle" class="mono index">+7</text>
+<text x="760" y="78" text-anchor="middle" class="mono index">+8</text>
+<text x="820" y="78" text-anchor="middle" class="mono index">+9</text>
+
+
+<rect x="250" y="88" width="600" height="42" rx="7" fill="var(--block)" />
+<rect x="610" y="89" width="60" height="40" fill="var(--mismatch)" />
+<path d="M310 89 V129 M370 89 V129 M430 89 V129 M490 89 V129 M550 89 V129 M610 89 V129 M670 89 V129 M730 89 V129 M790 89 V129" stroke="var(--divider)" />
+<rect x="250" y="88" width="600" height="42" rx="7" fill="none" stroke="var(--block-border)" />
+<text x="280" y="116" text-anchor="middle" class="mono char">f</text>
+<text x="340" y="116" text-anchor="middle" class="mono char">i</text>
+<text x="400" y="116" text-anchor="middle" class="mono char">n</text>
+<text x="460" y="116" text-anchor="middle" class="mono char">g</text>
+<text x="520" y="116" text-anchor="middle" class="mono char">e</text>
+<text x="580" y="116" text-anchor="middle" class="mono char">r</text>
+<text x="640" y="116" text-anchor="middle" class="mono char mismatch-text">p</text>
+<text x="700" y="116" text-anchor="middle" class="mono char">r</text>
+<text x="760" y="116" text-anchor="middle" class="mono char">i</text>
+<text x="820" y="116" text-anchor="middle" class="mono char">n</text>
+
+
+<rect x="250" y="138" width="600" height="42" rx="7" fill="var(--block)" />
+<rect x="610" y="139" width="60" height="40" fill="var(--mismatch)" />
+<path d="M310 139 V179 M370 139 V179 M430 139 V179 M490 139 V179 M550 139 V179 M610 139 V179 M670 139 V179 M730 139 V179 M790 139 V179" stroke="var(--divider)" />
+<rect x="250" y="138" width="600" height="42" rx="7" fill="none" stroke="var(--block-border)" />
+<text x="280" y="166" text-anchor="middle" class="mono char">f</text>
+<text x="340" y="166" text-anchor="middle" class="mono char">i</text>
+<text x="400" y="166" text-anchor="middle" class="mono char">n</text>
+<text x="460" y="166" text-anchor="middle" class="mono char">g</text>
+<text x="520" y="166" text-anchor="middle" class="mono char">e</text>
+<text x="580" y="166" text-anchor="middle" class="mono char">r</text>
+<text x="640" y="166" text-anchor="middle" class="mono char mismatch-text">t</text>
+<text x="700" y="166" text-anchor="middle" class="mono char">i</text>
+<text x="760" y="166" text-anchor="middle" class="mono char">p</text>
+<text x="820" y="166" text-anchor="middle" class="mono char">s</text>
+
+
+<rect x="872" y="96" width="14" height="14" rx="3" fill="var(--hash)" stroke="var(--hash-border)" />
+<text x="894" y="108" class="small">Fingerprints match</text>
+<rect x="872" y="122" width="14" height="14" rx="3" fill="var(--mismatch)" stroke="var(--mismatch-border)" />
+<text x="894" y="134" class="small">Fingerprints differ</text>
+<text x="872" y="168" class="small">First mismatch at offset +6</text>
+
+
+<line x1="30" y1="202" x2="1070" y2="202" stroke="var(--divider)" />
+
+
+<text x="30" y="236" class="index" font-weight="600">STAGE 1</text>
+<text x="30" y="260" class="label">Exponential search</text>
+<text x="30" y="284" class="small">Double probe length</text>
+<text x="30" y="302" class="small">(1, 2, 4, 8, …) until</text>
+<text x="30" y="320" class="small">the first mismatch.</text>
+<text x="30" y="348" class="small">Sets bounds: <tspan class="mono word-text">lo = 4, hi = 8</tspan></text>
+
+
+<rect x="490" y="414" width="240" height="120" rx="6" fill="var(--word)" />
+<line x1="490" y1="334" x2="490" y2="534" class="bound-line" />
+<line x1="730" y1="374" x2="730" y2="534" class="bound-line" />
+
+
+<line x1="316" y1="239" x2="858" y2="239" class="guide" />
+<rect x="250" y="224" width="60" height="30" rx="6" fill="var(--hash)" stroke="var(--hash-border)" />
+<text x="280" y="244" text-anchor="middle" class="mono bar-label match-text">1</text>
+<text x="866" y="244" class="mono index">len 1</text>
+<text x="920" y="244" class="status match-text">✓ Match</text>
+
+
+<line x1="376" y1="279" x2="858" y2="279" class="guide" />
+<rect x="250" y="264" width="120" height="30" rx="6" fill="var(--hash)" stroke="var(--hash-border)" />
+<text x="310" y="284" text-anchor="middle" class="mono bar-label match-text">2</text>
+<text x="866" y="284" class="mono index">len 2</text>
+<text x="920" y="284" class="status match-text">✓ Match</text>
+
+
+<line x1="496" y1="319" x2="858" y2="319" class="guide" />
+<rect x="250" y="304" width="240" height="30" rx="6" fill="var(--hash)" stroke="var(--hash-border)" />
+<text x="370" y="324" text-anchor="middle" class="mono bar-label match-text">4</text>
+<text x="866" y="324" class="mono index">len 4</text>
+<text x="920" y="324" class="status match-text">✓ Match</text>
+<text x="1070" y="324" text-anchor="end" class="mono index">lo = 4</text>
+
+
+<line x1="736" y1="359" x2="858" y2="359" class="guide" />
+<rect x="250" y="344" width="480" height="30" rx="6" fill="var(--mismatch)" stroke="var(--mismatch-border)" />
+<text x="490" y="364" text-anchor="middle" class="mono bar-label mismatch-text">8</text>
+<text x="866" y="364" class="mono index">len 8</text>
+<text x="920" y="364" class="status mismatch-text">✕ Mismatch</text>
+<text x="1070" y="364" text-anchor="end" class="mono index">hi = 8</text>
+
+
+<line x1="30" y1="398" x2="1070" y2="398" stroke="var(--divider)" />
+
+
+<text x="30" y="434" class="index" font-weight="600">STAGE 2</text>
+<text x="30" y="458" class="label">Binary search</text>
+<text x="30" y="482" class="small">Halve the interval [4, 8)</text>
+<text x="30" y="500" class="small">until the bounds meet</text>
+<text x="30" y="518" class="small">at the exact LCE length.</text>
+
+
+<text x="482" y="433" text-anchor="end" class="mono index">lo = 4</text>
+<text x="610" y="433" text-anchor="middle" class="small word-text">Narrowed interval [4, 8)</text>
+<text x="738" y="433" text-anchor="start" class="mono index">hi = 8</text>
+
+
+<line x1="616" y1="463" x2="858" y2="463" class="guide" />
+<rect x="250" y="448" width="360" height="30" rx="6" fill="var(--hash)" stroke="var(--hash-border)" />
+<text x="430" y="468" text-anchor="middle" class="mono bar-label match-text">6</text>
+<text x="866" y="468" class="mono index">mid 6</text>
+<text x="920" y="468" class="status match-text">✓ Match</text>
+<text x="1070" y="468" text-anchor="end" class="mono index">lo = 6</text>
+
+
+<line x1="676" y1="505" x2="858" y2="505" class="guide" />
+<rect x="250" y="490" width="420" height="30" rx="6" fill="var(--mismatch)" stroke="var(--mismatch-border)" />
+<text x="460" y="510" text-anchor="middle" class="mono bar-label mismatch-text">7</text>
+<text x="866" y="510" class="mono index">mid 7</text>
+<text x="920" y="510" class="status mismatch-text">✕ Mismatch</text>
+<text x="1070" y="510" text-anchor="end" class="mono index">hi = 7</text>
+
+
+<path d="M250 546 V560 M250 553 H610 M610 546 V560" fill="none" stroke="var(--progress)" stroke-width="2" />
+<text x="624" y="558" class="status match-text">LCE(i, j) = 6 <tspan class="mono" font-weight="400">("finger")</tspan></text>
+<text x="1070" y="558" text-anchor="end" class="mono small">hi − lo = 1 · done</text>
+</svg>
