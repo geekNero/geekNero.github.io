@@ -12,9 +12,9 @@
   --axis: #c5d1da;
   --word: #eef4fc;
   --word-border: #8fb1d4;
-  --hash: #eaf5ef;
-  --hash-border: #4d9676;
-  --hash-text: #17664b;
+  --hash: #fbeaea;
+  --hash-border: #c45c5c;
+  --hash-text: #a32e2e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -26,9 +26,9 @@
     --axis: #525d56;
     --word: #222e3a;
     --word-border: #5c80a3;
-    --hash: #24372c;
-    --hash-border: #6eab86;
-    --hash-text: #b5dfbf;
+    --hash: #402929;
+    --hash-border: #d97979;
+    --hash-text: #f0aaaa;
   }
 }
 text { font-family: Helvetica, Arial, sans-serif; fill: var(--text); }

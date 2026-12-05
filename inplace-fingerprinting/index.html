@@ -125,7 +125,7 @@
     </figure>
 
     <p>Consider an alphabet of size ($\sigma=256$), where each symbol occupies one byte. On a 64-bit machine, 8  consecutive characters fit in a single word.<br> Let (B[k]) be the integer represented by the (k)-th block of eight characters: $0\leq B[k]&lt;2^{64}$.
-    For any block B[k], the Karp-Rabin hash of the 8 consecutive characters  in the block, let it be $H_{k}$, will be (B[k] modulo q) = $x$.
+    For any block B[k], let the Karp-Rabin hash of the 8 consecutive characters in the block be $H_{k}$. Then $H_{k}$ = $B[k] \mod q.$
     If q &gt; $2^{63}$, then $B[i] \in \{H_{k},H_{k}+q\}$.</p>
 
     <p>Since each block is a 64-bit integer, dividing it by (q) produces a quotient of either zero or one:
