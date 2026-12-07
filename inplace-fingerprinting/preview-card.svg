@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">In-Place Fingerprinting: two arrays become one</title>
+  <desc id="desc">A text array containing in_place, _fingerp, and rinting!, and a separate prefix fingerprint array containing P zero, P one, and P two, are crossed out by a subtle coral stroke. An arrow points to one green array containing three question marks. The original text remains recoverable.</desc>
+  <!-- Fixed dark colors from blocks.svg so the exported preview has one appearance. -->
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; fill: #e7e6e0; }
+    .mono, .mono text { font-family: Menlo, Consolas, monospace; }
+    .label { font-size: 21px; fill: #a0a59f; }
+    .hash { fill: #b5dfbf; }
+  </style>
+
+  <rect width="1200" height="630" fill="#1d1f1e"/>
+  <rect x="64" y="56" width="42" height="5" rx="2.5" fill="#91c6a5"/>
+  <text x="64" y="127" font-size="57" font-weight="700" letter-spacing="-1.5">In-Place Fingerprinting</text>
+  <text x="66" y="172" font-size="25" style="fill:#a0a59f">Space-efficient longest common extensions</text>
+
+  <text x="64" y="246" class="label">Text</text>
+  <g fill="#262a28" stroke="#48514b" stroke-width="1.5">
+    <rect x="64" y="262" width="176" height="64" rx="8"/>
+    <rect x="249" y="262" width="176" height="64" rx="8"/>
+    <rect x="434" y="262" width="176" height="64" rx="8"/>
+  </g>
+  <g class="mono" font-size="27" text-anchor="middle">
+    <text x="152" y="303">in_place</text>
+    <text x="337" y="303">_fingerp</text>
+    <text x="522" y="303">rinting!</text>
+  </g>
+
+  <text x="64" y="368" class="label">Prefix fingerprints</text>
+  <g fill="#24372c" stroke="#4c6e57" stroke-width="1.5">
+    <rect x="64" y="384" width="176" height="64" rx="8"/>
+    <rect x="249" y="384" width="176" height="64" rx="8"/>
+    <rect x="434" y="384" width="176" height="64" rx="8"/>
+  </g>
+  <g class="mono" font-size="30" text-anchor="middle">
+    <text x="152" y="426" class="hash">P₀</text>
+    <text x="337" y="426" class="hash">P₁</text>
+    <text x="522" y="426" class="hash">P₂</text>
+  </g>
+
+  <!-- One restrained strike through the pair; the arrays remain readable. -->
+  <path d="M74 459 L600 251" fill="none" stroke="#c68c80" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+
+  <path d="M662 355 H780 M765 340 L780 355 L765 370" fill="none" stroke="#91c6a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="824" y="314" width="312" height="82" rx="10" fill="#24372c" stroke="#91c6a5" stroke-width="2"/>
+  <path d="M928 315 V395 M1032 315 V395" fill="none" stroke="#4c6e57" stroke-width="1.5"/>
+  <g class="mono" font-size="46" font-weight="600" text-anchor="middle">
+    <text x="876" y="371" class="hash">?</text>
+    <text x="980" y="371" class="hash">?</text>
+    <text x="1084" y="371" class="hash">?</text>
+  </g>
+
+  <text x="980" y="450" font-size="21" text-anchor="middle" style="fill:#a0a59f">Recoverable Hash?</text>
+
+  <path d="M64 551 H1136" stroke="#3d453f"/>
+  <text x="64" y="592" font-size="20" style="fill:#a0a59f">Jahan Chaware</text>
+  <text x="1136" y="592" font-size="20" text-anchor="end" class="mono" style="fill:#a0a59f">geekNero.github.io</text>
+</svg>
