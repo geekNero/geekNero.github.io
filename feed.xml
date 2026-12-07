@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Jahan Chaware</title>
+    <link>https://geeknero.github.io/</link>
+    <description>Writing by Jahan Chaware on algorithms and their implementation.</description>
+    <language>en</language>
+    <atom:link href="https://geeknero.github.io/feed.xml" rel="self" type="application/rss+xml" />
+
+    <!-- Add new posts above the existing items, newest first. Use absolute URLs
+         and an RFC 822 publication date. Keep each guid and original pubDate
+         unchanged when editing a post so readers can recognize the same item. -->
+    <item>
+      <title>LCE on a Budget: Surviving the RAM Shortage</title>
+      <link>https://geeknero.github.io/inplace-fingerprinting/</link>
+      <guid isPermaLink="true">https://geeknero.github.io/inplace-fingerprinting/</guid>
+      <!-- Date of the article's first committed version. -->
+      <pubDate>Tue, 01 Dec 2026 23:58:08 +0530</pubDate>
+      <description>An independent implementation of in-place fingerprinting for LCE queries. Exploring optimizations that reduced query latency by ~46%, their trade-offs, and comparisons with existing implementations.</description>
+    </item>
+  </channel>
+</rss>
